@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "check": "npm run typecheck && tsc --noEmit -p tsconfig.test.json && npm run ipc:check && npm test",
     "test:smoke": "node scripts/ui-smoke.mjs",
     "ipc": "node scripts/gen-ipc.mjs",
     "ipc:check": "node scripts/gen-ipc.mjs --check"
