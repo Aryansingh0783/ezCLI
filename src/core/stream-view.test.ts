@@ -48,8 +48,8 @@ function chunks(text: string, seed: number, max: number): string[] {
   return out;
 }
 
-/** Feed `text` in pieces and check, at every step, that no element of an earlier block was touched. */
-function stream(text: string, pieces: string[], hard = false) {
+/** Feed the pieces in order and check, at every step, that no element of an earlier block was touched. */
+function stream(pieces: string[], hard = false) {
   const view = new StreamView(host);
   let shown = '';
   const frozen = new Map<Element, string>();
@@ -89,7 +89,7 @@ describe('StreamView', () => {
   it('ends with exactly the HTML a one-shot render gives, for any way of cutting the text', () => {
     const want = renderMarkdown(SAMPLE);
     for (const [seed, max] of [[1, 1], [7, 3], [42, 9], [99, 40], [5, 200]] as const) {
-      const { view } = stream(SAMPLE, chunks(SAMPLE, seed, max));
+      const { view } = stream(chunks(SAMPLE, seed, max));
       expect(view.el.innerHTML, `seed ${seed}, pieces up to ${max}`).toBe(want);
       host.replaceChildren();
     }
@@ -97,7 +97,7 @@ describe('StreamView', () => {
 
   it('never touches a block once it is finished: zero mutations inside finished blocks', () => {
     for (const seed of [3, 11, 2024]) {
-      const { mutationsInFrozen } = stream(SAMPLE, chunks(SAMPLE, seed, 6));
+      const { mutationsInFrozen } = stream(chunks(SAMPLE, seed, 6));
       expect(mutationsInFrozen, `seed ${seed}`).toBe(0);
       host.replaceChildren();
     }
@@ -147,7 +147,7 @@ describe('StreamView', () => {
   it('copes with a code fence split across chunks and with backticks that never close', () => {
     const text = 'Run this:\n\n```sh\nnpm test\n```\n\nand note the `unclosed tick\n\nnext paragraph';
     for (const seed of [1, 2, 3, 4, 5]) {
-      const { view } = stream(text, chunks(text, seed, 2));
+      const { view } = stream(chunks(text, seed, 2));
       expect(view.el.innerHTML).toBe(renderMarkdown(text));
       host.replaceChildren();
     }
@@ -168,7 +168,7 @@ describe('StreamView', () => {
   it('keeps nested lists and list numbers right while they stream', () => {
     const text = '1. A\n   - x\n   - y\n2. B\n   - z\n3. C\n\ntext\n\n4. D\n5. E';
     for (const seed of [8, 9, 10]) {
-      const { view } = stream(text, chunks(text, seed, 3), true);
+      const { view } = stream(chunks(text, seed, 3), true);
       expect(view.el.innerHTML).toBe(renderMarkdown(text, true));
       expect(view.el.querySelector('ol[start="4"]')).not.toBeNull();
       host.replaceChildren();
@@ -177,7 +177,7 @@ describe('StreamView', () => {
 
   it('keeps terminal-wrapped text and its line breaks identical to a one-shot render', () => {
     const text = 'short line\nanother short line\n\n' + 'word '.repeat(30).trim() + '\ncontinues here\n\n- item';
-    const { view } = stream(text, chunks(text, 21, 5), true);
+    const { view } = stream(chunks(text, 21, 5), true);
     expect(view.el.innerHTML).toBe(renderMarkdown(text, true));
   });
 
