@@ -190,9 +190,11 @@ html[data-layout='calm'] .session-head > .head-view { opacity: 1 !important; }
 .cm-think-body { border-left: 2px solid var(--line, rgba(128, 128, 128, 0.3)); padding: 2px 0 2px 12px; margin: 4px 0 8px 3px; font-size: 13px; opacity: 0.9; }
 
 .cm-note { text-align: center; font-size: 13px; color: var(--ink-soft, var(--muted)); padding: 6px 0; }
-.web-btn { font: inherit; font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--ink, #1f1d19) 22%, transparent); background: transparent; color: color-mix(in srgb, var(--ink, #1f1d19) 65%, transparent); cursor: pointer; }
-.web-btn[data-mode='off'] { opacity: 0.7; }
-.web-btn[data-mode='auto'], .web-btn[data-mode='always'] { color: var(--accent, #c2410c); border-color: currentColor; }
+/* A toggle chip: readable when off, tinted and accent-coloured when on, with a hover and a keyboard focus ring. */
+.web-btn { font: inherit; font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--ink, #1f1d19) 26%, transparent); background: transparent; color: color-mix(in srgb, var(--ink, #1f1d19) 72%, transparent); cursor: pointer; transition: background 0.12s, border-color 0.12s, color 0.12s; }
+.web-btn:hover { background: color-mix(in srgb, var(--ink, #1f1d19) 6%, transparent); color: var(--ink, #1f1d19); }
+.web-btn:focus-visible { outline: 2px solid var(--accent, #c2410c); outline-offset: 2px; }
+.web-btn[data-mode='auto'], .web-btn[data-mode='always'] { color: var(--accent, #c2410c); border-color: currentColor; background: color-mix(in srgb, currentColor 8%, transparent); }
 .web-btn.busy { opacity: 0.55; }
 
 .cm-warn { font-size: 13px; padding: 8px 12px; border-radius: 10px; background: rgba(200, 140, 40, 0.12); color: var(--ink-soft, var(--muted)); word-break: break-all; }

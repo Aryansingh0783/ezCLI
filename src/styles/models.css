@@ -54,6 +54,7 @@
 .mrow-name { font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
 .mrow-meta { margin-top: 2px; font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
 .mmuted { color: var(--muted); font-size: 12.5px; margin: 4px 0; }
+.mlist > .mmuted { margin: 0; padding: 14px 16px; }
 .mempty { margin: 0; padding: 22px 14px; text-align: center; color: var(--muted); font-size: 13px; }
 .mrow .btn { min-width: 74px; }
 .mclick { cursor: pointer; }
