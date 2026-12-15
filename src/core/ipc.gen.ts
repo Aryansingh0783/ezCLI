@@ -684,6 +684,10 @@ export interface Commands {
   open_web_chat: { args: { provider: string }; result: void };
   /** Open another ezCLI window. `handoff` names a stashed tab to adopt. Async on purpose: creating a window from a synchronous command blocks the main thread on Windows and the call never returns. (features.rs) */
   open_window: { args: { handoff?: string | null }; result: string };
+  /** Run one PowerShell command and return what it printed. The chat calls this only after the user clicks Run on that exact command. A folder's entries, for a local model the user allowed to look. Called only after a click on that exact path. (lib.rs) */
+  pc_list: { args: { path: string }; result: string };
+  /** A text file's contents, for a local model the user allowed to look. Called only after a click on that exact path. (lib.rs) */
+  pc_read: { args: { path: string }; result: string };
   /** Does the CLI still have a stored conversation with this id? (lib.rs) */
   provider_session_exists: { args: { agentId: string; sessionId: string }; result: boolean };
   /** features.rs */
@@ -718,7 +722,7 @@ export interface Commands {
   remote_stop: { args: Record<string, never>; result: RemoteStatus };
   /** lib.rs */
   resize_session: { args: { id: string; cols: number; rows: number }; result: void };
-  /** Run one PowerShell command and return what it printed. The chat calls this only after the user clicks Run on that exact command. (lib.rs) */
+  /** lib.rs */
   run_approved_command: { args: { command: string; cwd: string }; result: CommandResult };
   /** How many sessions still have a live process. The window's close guard asks this before quitting so it never kills work without a prompt. (lib.rs) */
   running_sessions: { args: Record<string, never>; result: number };
@@ -838,6 +842,8 @@ export const COMMAND_NAMES = [
   'open_targets',
   'open_web_chat',
   'open_window',
+  'pc_list',
+  'pc_read',
   'provider_session_exists',
   'pty_tail',
   'rag_add',

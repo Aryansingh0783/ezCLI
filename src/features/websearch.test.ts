@@ -32,7 +32,7 @@ const W = await load();
 const session = (...texts) => ({ chat: { turns: texts.map((text) => ({ text })) } });
 
 test('every tool line is recognised, including BROWSE and KNOW', async () => {
-  for (const k of ['SEARCH', 'BROWSE', 'SKILL', 'RUN', 'KNOW', 'IMAGE', 'VIDEO']) assert.equal(W.request(`${k}: something here`).kind, k);
+  for (const k of ['SEARCH', 'BROWSE', 'SKILL', 'RUN', 'LIST', 'READ', 'KNOW', 'IMAGE', 'VIDEO']) assert.equal(W.request(`${k}: something here`).kind, k);
   assert.equal(W.request('IMAGE: <description>'), null);
   assert.deepEqual({ ...W.request('browse: https://example.com/a') }, { kind: 'BROWSE', arg: 'https://example.com/a' });
 });
@@ -93,4 +93,89 @@ test('a message that says not to use the web is recognised, and ordinary questio
     'Is there no way to do this?',
     'How does web search ranking work?'
   ]) assert.equal(W.noWeb(no), false, no);
+});
+
+/** The module again, this time recording what is sent to the model and which backend commands run. */
+async function loadPc(termMode = 'ask') {
+  const calls: [string, any][] = [];
+  const sent: [string, string][] = [];
+  const prefs = { termMode };
+  vi.resetModules();
+  vi.doMock('../app', () => ({
+    prefs,
+    hooks: { tabs: [], view: [], boot: [], idle: [] },
+    T: {},
+    toast() {},
+    savePrefs() {},
+    renderHead() {},
+    active: () => null,
+    agent: () => null,
+    confirmDialog: async () => false,
+    effortLabel: () => '',
+    pick: async () => null,
+    restartSession: async () => false,
+    sendText: async (_s: unknown, msg: string, note: string) => void sent.push([msg, note]),
+    sleep: async () => {},
+    invoke: async (name: string, args: any) => {
+      calls.push([name, args]);
+      if (name === 'pc_list') return 'C:/work (2 entries)\nsrc/\nREADME.md  (12 bytes)';
+      if (name === 'pc_read') return 'line one\nline two';
+      if (name === 'run_approved_command') return { output: 'ok', exit: 0, timedOut: false };
+      return null;
+    }
+  }));
+  vi.doMock('../late', () => ({ late: { ChatView: { apply() {} } } }));
+  const W = (await import('./websearch')).WebSearch as any;
+  return { W, calls, sent, prefs };
+}
+const asking = (kind: string, cmd: string) => ({ runAsk: { kind, cmd }, chat: { turns: [] as unknown[] }, cwd: '/work' });
+
+test('LIST and READ are recognised, and the placeholders from the instructions are not requests', async () => {
+  const { W } = await loadPc();
+  assert.deepEqual({ ...W.request('LIST: C:\\Users\\me\\Downloads') }, { kind: 'LIST', arg: 'C:\\Users\\me\\Downloads' });
+  assert.deepEqual({ ...W.request('**READ:** `~/notes/todo.txt`') }, { kind: 'READ', arg: '~/notes/todo.txt' });
+  assert.equal(W.request('LIST: <folder path>'), null);
+  assert.equal(W.request('READ: <file path>'), null);
+});
+
+test('an approved LIST reads that exact folder and tells the model what is in it', async () => {
+  const { W, calls, sent } = await loadPc();
+  const s = asking('LIST', 'C:/work');
+  await W.decide(s, true);
+  assert.deepEqual(calls, [['pc_list', { path: 'C:/work' }]]);
+  assert.equal(s.runAsk, null);
+  assert.match(sent[0][0], /README\.md/);
+  assert.equal(sent[0][1], 'Looked in: C:/work');
+});
+
+test('an approved READ reads that exact file', async () => {
+  const { W, calls, sent } = await loadPc();
+  await W.decide(asking('READ', '~/notes/todo.txt'), true);
+  assert.deepEqual(calls, [['pc_read', { path: '~/notes/todo.txt' }]]);
+  assert.match(sent[0][0], /line one \| line two/);
+});
+
+test('a skipped request touches nothing on the PC', async () => {
+  const { W, calls, sent } = await loadPc();
+  for (const kind of ['LIST', 'READ', 'RUN']) await W.decide(asking(kind, 'x'), false);
+  assert.deepEqual(calls, []);
+  assert.equal(sent.length, 3);
+  assert.match(sent[0][0], /chose not to/);
+});
+
+test('an approved RUN still runs the command in the session folder', async () => {
+  const { W, calls } = await loadPc();
+  await W.decide(asking('RUN', 'dir'), true);
+  assert.deepEqual(calls, [['run_approved_command', { command: 'dir', cwd: '/work' }]]);
+});
+
+test('PC control is one switch: off until turned on, and the model is only told about the tools while it is on', async () => {
+  const { W, prefs } = await loadPc('off');
+  assert.equal(W.terminalOn(), false);
+  W.setPcAccess(true);
+  assert.equal(prefs.termMode, 'ask');
+  assert.equal(W.terminalOn(), true);
+  W.setPcAccess(false);
+  assert.equal(prefs.termMode, 'off');
+  assert.equal(W.terminalOn(), false);
 });

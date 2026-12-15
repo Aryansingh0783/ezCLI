@@ -1840,12 +1840,20 @@ export function renderHead() {
   if (g && g.repo) $('headBranch').innerHTML = `${ICONS.branch}${esc(g.branch)}`;
   $('actStop').disabled = s.status !== 'running';
   const control = $('headControl');
-  const supportsPc = Boolean(a && a.pc_control);
-  control.disabled = !supportsPc || s.status !== 'running' || !s.ptyId;
-  control.classList.toggle('granted', Boolean(s.pcControl));
-  control.textContent = s.pcControl ? 'PC control on' : 'PC control off';
+  // A local model has no tool protocol of its own, so its PC control is the app's approve-each-action tools
+  // (run a command, list a folder, read a file). Those need no restart, unlike the CLI agents' PC-control server.
+  const localPc = Boolean(a && typeof late.WebSearch !== 'undefined' && late.WebSearch.AGENTS.has(a.id));
+  const supportsPc = Boolean(a && a.pc_control) || localPc;
+  const pcOn = localPc ? late.WebSearch.terminalOn() : Boolean(s.pcControl);
+  control.disabled = !supportsPc || s.status !== 'running' || (!localPc && !s.ptyId);
+  control.classList.toggle('granted', pcOn);
+  control.textContent = pcOn ? 'PC control on' : 'PC control off';
   control.title = !supportsPc
     ? `PC control isn't available for ${a ? a.label : 'this agent'} yet`
+    : localPc
+      ? pcOn
+        ? 'This model may ask to run a command, look in a folder or read a file. Each one waits for your click. Click to turn off.'
+        : 'Let this model ask to run a command, look in a folder or read a file on your PC. Each one waits for your click.'
     : s.pcControl
       ? 'Restart this session without PC control'
       : 'Restart this session with PC control (screenshot, mouse and keyboard)';
@@ -3549,6 +3557,7 @@ function wire() {
     const s = active();
     if (!s || !s.ptyId || s.status !== 'running') return;
     const a = agent(s.agentId);
+    if (a && typeof late.WebSearch !== 'undefined' && late.WebSearch.AGENTS.has(a.id)) return void late.WebSearch.setPcAccess(!late.WebSearch.terminalOn());
     if (!a || !a.pc_control) return;
     const enabling = !s.pcControl;
     // The CLI only learns about tools at launch, so turning PC control on or
