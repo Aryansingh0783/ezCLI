@@ -7,6 +7,7 @@
   --surface: #151517;
   --surface-2: #1b1b1e;
   --raised: #232327;
+  --card: #1d1d21; /* a card lifted off the page: the message box. Light mode below uses white. */
   --border: #2a2a2e;
   --chrome: #0a0a0b;
   --text: #e7e7e8;
@@ -43,6 +44,7 @@
   --surface: #fbfbfc;
   --surface-2: #ffffff;
   --raised: #e9e9ec;
+  --card: #ffffff;
   --border: #d7d7dc;
   --chrome: #e9e9eb;
   --text: #1d1d20;
@@ -1410,7 +1412,7 @@ body.resizing-pane .xterm {
   padding: 0 12px;
   border-top: 1px solid var(--border);
   background: var(--chrome);
-  color: var(--faint);
+  color: var(--muted);
   font-size: 11px;
   white-space: nowrap;
 }

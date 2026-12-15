@@ -71,7 +71,7 @@ html[data-layout='calm'] .starter {
 /* Sidebar: "New chat" as an accent disc, "Recents" as a quiet label, account row at the foot. */
 html[data-layout='calm'] .rail-new { font-weight: 500; }
 html[data-layout='calm'] .rail-new svg { width: 22px; height: 22px; padding: 4px; border-radius: 50%; background: var(--brand); color: #fff; stroke-width: 2.4; }
-html[data-layout='calm'] .rail-sessions-head { font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; color: color-mix(in srgb, var(--text) 50%, transparent); }
+html[data-layout='calm'] .rail-sessions-head { font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--rf-dim); }
 .rail-account { display: none; }
 html[data-layout='calm'] .rail-account {
   display: flex; align-items: center; gap: 10px; width: calc(100% - 16px); margin: 8px 8px 6px; padding: 8px; border: 0; border-radius: 10px;
@@ -80,8 +80,9 @@ html[data-layout='calm'] .rail-account {
 html[data-layout='calm'] .rail-account:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
 .acct-ini { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--text); color: var(--panel); font-size: 12px; font-weight: 600; }
 .acct-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
-.acct-name { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.acct-plan { font-size: 12px; color: color-mix(in srgb, var(--text) 50%, transparent); }
+.acct-name { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--rf-strong); }
+.acct-plan { font-size: 12px; color: var(--rf-dim); }
+html[data-layout='calm'] .rail-session { color: var(--rf); }
 
 /* ===================== chat view, as in the Claude app ===================== */
 html[data-layout='calm'] .chat-view { background: var(--panel); }
@@ -118,7 +119,7 @@ html[data-layout='calm'] .thread-bottom { border-top: 0; background: var(--panel
 html[data-layout='calm'] .thread-bottom #ptyComposer {
   max-width: 768px; margin: 0 auto; border-radius: 24px; padding: 6px 10px 8px;
   border: 0.5px solid color-mix(in srgb, var(--text) 15%, transparent);
-  background: #fff; box-shadow: 0 4px 20px rgb(0 0 0 / 4%);
+  background: var(--card); box-shadow: 0 4px 20px rgb(0 0 0 / 4%);
 }
 html[data-layout='calm'] .thread-bottom #ptyComposer:focus-within { border-color: color-mix(in srgb, var(--text) 25%, transparent); box-shadow: 0 6px 24px rgb(0 0 0 / 7%); }
 html[data-layout='calm'] #ptyInput { font-size: 16px; }
