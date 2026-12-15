@@ -29,10 +29,6 @@ export const activeSession = computed<Session | null>(() => {
   const id = activeId.value;
   return sessions.value.find((s) => s.id === id) ?? null;
 });
-export const runningCount = computed(() => {
-  sessionsRevision.value;
-  return sessions.value.filter((s) => s.status === 'running').length;
-});
 
 const plain: Omit<AppState, 'agents' | 'sessions' | 'activeId' | 'systemProfile' | 'catalogs'> = {
   backends: null,
@@ -119,22 +115,3 @@ export function setActive(id: string | null): Session | null {
   return activeSession.peek();
 }
 
-/** Replace a session's agent in place (the CLI is relaunched by the caller). Clears what belonged to the
- *  old agent, so nothing from one backend is carried into another by accident. */
-export function switchAgent(s: Session, next: { agentId: string; modelId: string; modeId: string; effortId: string }): void {
-  batch(() => {
-    s.agentId = next.agentId;
-    s.modelId = next.modelId;
-    s.modeId = next.modeId;
-    s.effortId = next.effortId;
-    s.imageRefs = [];
-    s.command = '';
-    s.working = false;
-    sessionsRevision.value++;
-  });
-}
-
-/** Tabs of one space, in order. */
-export function sessionsIn(spaceId: string | null): Session[] {
-  return sessions.value.filter((s) => s.spaceId === spaceId);
-}

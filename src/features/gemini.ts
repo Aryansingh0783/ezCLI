@@ -41,7 +41,7 @@ export const GeminiSetup = {
       <div class="gem-foot"><a href="https://aistudio.google.com/apikey" class="gem-link" data-gem="get">Get a free key</a>${connectedButOff ? ' · a key is saved but Gemini is set to another sign-in; Connect will switch it.' : ''}<span class="gem-msg" aria-live="polite"></span></div>`;
   },
 
-  async connect(notice, s) {
+  async connect(notice) {
     if (this.busy) return;
     const input = notice.querySelector('.gem-key');
     const msg = notice.querySelector('.gem-msg');
@@ -101,7 +101,7 @@ export const GeminiSetup = {
         e.preventDefault();
         openUrl(a.getAttribute('href'));
       } else if (what === 'connect') {
-        this.connect(notice, active());
+        this.connect(notice);
       } else if (what === 'disconnect') {
         this.disconnect(notice);
       }
@@ -109,7 +109,7 @@ export const GeminiSetup = {
     notice.addEventListener('keydown', (e) => {
       if (e.target.classList.contains('gem-key') && e.key === 'Enter') {
         e.preventDefault();
-        this.connect(notice, active());
+        this.connect(notice);
       }
     });
   }

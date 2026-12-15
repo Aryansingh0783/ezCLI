@@ -1,6 +1,7 @@
 import { $, __set_applyTheme, active, agent, applyTheme, closeSession, effortLabel, esc, hooks, invoke, label, modelLabel, newSession, openMenu, prefs, restartSession, selectSession, sessionDot, space, spaceSessions, state, tabMenu, toast, shownTitle } from '../app';
 import { late } from '../late';
 import { registerCommand } from './palette';
+import { everyWhileVisible } from '../core/timers';
 /* Calm layout: the sidebar lists the active project's sessions, the way the
  * Claude desktop app lists recent chats. Only shown in the wide, calm sidebar. */
 
@@ -185,7 +186,7 @@ const railRefreshAll = () => {
 };
 hooks.output.push(railRefreshOne);
 hooks.idle.push(railRefreshOne);
-hooks.boot.push(() => setInterval(railRefreshAll, 1000));
+hooks.boot.push(() => everyWhileVisible(railRefreshAll, 1000));
 
 /* Right-click a sidebar session for the same menu the tabs have (rename, duplicate, close...). */
 hooks.boot.push(() => {
@@ -484,7 +485,7 @@ const WorkingIndicator = {
 hooks.boot.push(() => {
   WorkingIndicator.mount();
   WorkingIndicator.render();
-  setInterval(() => WorkingIndicator.render(), 500);
+  everyWhileVisible(() => WorkingIndicator.render(), 500);
 });
 hooks.view.push(() => WorkingIndicator.render());
 hooks.output.push(() => WorkingIndicator.render());

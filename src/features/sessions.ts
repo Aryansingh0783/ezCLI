@@ -2,6 +2,7 @@ import { $, ICONS, __set_renderHome, addSpace, agent, basename, confirmDialog, c
 import { late } from '../late';
 import { saveTranscript } from './transcripts';
 import { registerCommand } from './palette';
+import { everyWhileVisible } from '../core/timers';
 /* Sessions: ezCLI's memory.
  *
  * Every tab is saved on this PC when it runs (see transcripts.js), and the chats
@@ -540,7 +541,7 @@ hooks.exit.push((s) => Sessions.findCodexId(s));
 
 hooks.boot.push(() => {
   Sessions.refreshHome();
-  setInterval(Sessions.refreshHome, 60000);
+  everyWhileVisible(Sessions.refreshHome, 60000);
   // Rows are focusable: Up/Down move between them, Enter or Space opens one.
   $('home').addEventListener('keydown', (e) => {
     const row = e.target.closest && e.target.closest('.session-trow');

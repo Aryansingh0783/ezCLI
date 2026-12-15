@@ -1,5 +1,6 @@
 import { $, __set_renderLiveUsage, active, agent, esc, hooks, invoke, renderLiveUsage, state } from '../app';
 import { terminalText } from './transcripts';
+import { everyWhileVisible } from '../core/timers';
 /* Status-bar usage for every agent.
  *
  * Precedence, most trustworthy first:
@@ -112,7 +113,7 @@ const Usage2 = (() => {
   });
 }
 
-setInterval(() => Usage2.refresh(active()), 5000);
+everyWhileVisible(() => Usage2.refresh(active()), 5000);
 hooks.idle.push((s) => Usage2.refresh(s));
 hooks.view.push((s) => Usage2.refresh(s));
 hooks.launched.push((s) => {

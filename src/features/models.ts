@@ -533,7 +533,6 @@ export const Models = {
 
   /** "Recommended for this PC": models chosen from this machine's own memory, one click to install. */
   recommended() {
-    const profile = typeof systemProfileSummary === 'function' ? systemProfileSummary() : '';
     const tierText = { gpu: 'Fits your GPU', cpu: 'Runs on your CPU', slow: 'Fits your RAM (slower)' };
     const cards = this.rec.items.map((r) => {
       const key = `${r.repo}/${r.file.path}`;
@@ -564,7 +563,7 @@ export const Models = {
   },
 
   /** The Hugging Face browser: search, pick a model, pick a file, download. */
-  browser(esc) {
+  browser() {
     const h = this.hub;
     const rows = h.repo
       ? h.files.map((f) => {

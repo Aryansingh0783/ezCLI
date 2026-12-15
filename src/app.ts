@@ -254,7 +254,7 @@ export function createTerminal(host, extra?) {
   const fit = new FitAddon.FitAddon();
   term.loadAddon(fit);
   try {
-    term.loadAddon(new WebLinksAddon.WebLinksAddon((e, uri) => (T.opener ? T.opener.openUrl(uri) : window.open(uri))));
+    term.loadAddon(new WebLinksAddon.WebLinksAddon((_e, uri) => (T.opener ? T.opener.openUrl(uri) : window.open(uri))));
   } catch {
     /* optional add-on */
   }
@@ -2601,37 +2601,6 @@ function closeMenu() {
   $('menu').hidden = true;
   $('scrim').hidden = true;
   $('menu').onclick = null;
-}
-
-function agentMenu(anchor) {
-  const items = [];
-  for (const a of state.agents) {
-    if (items.length) items.push({ sep: true });
-    const p = pick(a);
-    if (a.models.length < 2) {
-      items.push({
-        label: a.label,
-        hint: a.available ? '' : 'not installed',
-        on: a.id === prefs.agentId,
-        disabled: !a.available,
-        run: () => chooseAgent(a.id)
-      });
-      continue;
-    }
-    for (const m of a.models) {
-      items.push({
-        label: `${a.label} · ${m.label}`,
-        hint: a.available ? '' : 'not installed',
-        on: a.id === prefs.agentId && p.model === m.id,
-        disabled: !a.available,
-        run: () => {
-          pick(a).model = m.id;
-          chooseAgent(a.id);
-        }
-      });
-    }
-  }
-  openMenu(anchor, { title: 'Agent and model', items });
 }
 
 function modeMenu(anchor) {
