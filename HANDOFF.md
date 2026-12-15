@@ -4,10 +4,62 @@ This file lets work continue across assistants (Claude ⇄ Codex) and across
 sessions. **Whoever picks up work reads this top to bottom first, then updates
 the "Current status" and "Session log" sections before handing back.**
 
-Last updated: 2026-11-13 by Claude (v5.14.0; see the block directly below)
+Last updated: 2026-12-15 by Claude (UI overhaul in progress; see the first block below)
 
 > **Staleness notice:** sections 0-6 below describe v1.2.1 and are historical. Use the block below
 > for the current state, and `git log` for history between v2.2 and v5.12.
+
+## UI overhaul, in progress (2026-12-15)
+
+The owner asked for "a complete UI overhaul" (this supersedes the older note below that says not to redesign).
+Context: 5.13 and 5.14 each replaced the interface wholesale and were rolled back at the owner's request, so
+this is done **in small PRs that are each verified and revertable**, not as one swap.
+
+**Tools (use them for every UI change)**
+- `npm run build && PW_CHROME=<chrome> node scripts/shots.mjs <dir> [palettes]` saves every key screen
+  (home, session, Models, Settings, Create) x palettes x 2 window sizes. `node scripts/shots-diff.mjs <before>
+  <after> [diff-dir]` says how much of each picture changed. Capture a baseline BEFORE editing CSS.
+- `npm run contrast` measures every visible text element against the colour it really sits on, on every screen,
+  in all ten palettes. **CI fails if anything is under 3:1** (`--weak` lists under 4.5:1). It sets the theme
+  through saved prefs (`localStorage` `ezcli.v2`); poking `data-theme` is reset when a dialog opens.
+- `npm run check` runs what CI's front-end job runs (typecheck, `tsc -p tsconfig.test.json`, `ipc:check`,
+  tests). CI type-checks the test files too, with `noUnusedLocals`, which a plain `npm run typecheck` misses.
+
+**Done so far (merged):** `--card` token replaces a hardcoded white composer (was white-on-white on dark
+palettes); sidebar labels use `--rf*` tokens (were invisible on light palettes with the dark sidebar);
+102 unreadable text elements -> 0. `src/styles/composer.css` now owns the session message box toolbar
+(model pill, usage ring, on/off dots on the state chips); the 47 scattered rules it replaced are deleted.
+Sidebar Recents list no longer collapses below ~650 px height. Toggle chips and the session header's
+agent/model/PC-control chips are always visible (the calm layout used to dim them to 45% / hide them).
+
+**Next, in this order**
+1. Header chips (`.head-chip`, `.head-agent`, `.head-control`, `.head-connectors`) are styled in 8 places across
+   `styles.css`, `refine.css`, `reference.css`, `glass.css`, `calm.css`, `v4.css`; give them one stylesheet
+   like `composer.css` (borderless text today; should read as controls).
+2. Same for the sidebar (`.rail-*`): rules in `calm.css`, `claude.css`, `v4.css`, `interact.css`, and a
+   `:root:root:root` hack in `calm.css` that goes away once it has one owner.
+3. One token set: `--faint` is defined in four files with `:root:root` specificity hacks. Define each
+   semantic token once; stop hardcoding colours (`#fff`, `#1f1d19`) in rules.
+4. Then dialogs (Models, Settings, Create), chat typography, home.
+Rule of thumb: move rules into one file per component first with **no visual change** (shots-diff shows 0),
+then restyle. Check with the harness; I caused and caught two regressions (hidden helper chips reappearing; a
+media block split in the wrong place) that way.
+
+**Other changes in this stretch (all merged)**
+- Cleanup (#74): `src/core/timers.ts` `everyWhileVisible()` pauses 7 redraw-only timers while the window is
+  hidden (saving, queue drain and the main `tick` deliberately keep running); dead code removed; compiler
+  `noUnusedLocals`/`noUnusedParameters` on. Terminal scrollback is still 20,000 lines per session
+  (~40 MB per full session measured in headless Chrome, noisy); not changed.
+- PC control for local models (#76): the header button works for Ollama, LM Studio and llama.cpp
+  (previously greyed out because the PC-control tool server only exists for Claude Code, Codex, OpenCode,
+  Gemini and Antigravity). It flips `prefs.termMode` (same switch as the "PC control: ask/off" chip), no
+  restart. New `LIST:` / `READ:` requests beside `RUN:` (`pc_list`, `pc_read`); every action waits for a
+  click. **Not verified with a real local model**, and the CLI agents' screenshot/mouse/keyboard tools were
+  never run against a real display (their server logic passes 19 unit tests).
+- Environment notes: GitHub MCP tools are retired in this setup; use `gh api` (REST). Rust builds in a fresh
+  container need `apt-get install libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev
+  librsvg2-dev patchelf libssl-dev pkg-config`. Releases are still only cut when the owner says
+  "release X.Y.Z"; the last release was 5.15.10.
 
 ## v5.14.x and v5.15.0 (2026-11-13)
 
