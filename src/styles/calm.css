@@ -97,20 +97,27 @@ html[data-layout='calm'] .statusbar #stCmd,
 html[data-layout='calm'] .statusbar #stSize { display: none !important; }
 
 /* session header: title and agent stay; the rest appears when you reach for it */
-html[data-layout='calm'] .session-head > :not(.agent-status):not(.head-title):not(.grow) {
+html[data-layout='calm'] .session-head > :not(.agent-status):not(.head-title):not(.grow):not(.head-chip) {
   opacity: 0;
   transition: opacity 0.16s ease;
 }
-html[data-layout='calm'] .session-head:hover > :not(.agent-status):not(.head-title):not(.grow),
-html[data-layout='calm'] .session-head:focus-within > :not(.agent-status):not(.head-title):not(.grow) { opacity: 1; }
+html[data-layout='calm'] .session-head:hover > :not(.agent-status):not(.head-title):not(.grow):not(.head-chip),
+html[data-layout='calm'] .session-head:focus-within > :not(.agent-status):not(.head-title):not(.grow):not(.head-chip) { opacity: 1; }
+/* The agent, model and PC-control chips say what this session is and what it may do, so they are always visible
+ * (a little quieter until the header is hovered); the actions (Restart, Stop, Open) appear on hover. */
+html[data-layout='calm'] .session-head > .head-chip { opacity: 0.8; transition: opacity 0.16s ease; }
+html[data-layout='calm'] .session-head:hover > .head-chip,
+html[data-layout='calm'] .session-head:focus-within > .head-chip,
+html[data-layout='calm'] .session-head > .head-chip.granted { opacity: 1; }
 
-/* composer helpers (Ctrl+C, Esc, History, Prompts) are there, but not shouting */
-html[data-layout='calm'] #ptyComposer .composer-row > :not(.plus-btn):not(.send-btn) {
+/* composer helpers (Ctrl+C, Esc, History, Prompts) are there, but not shouting. The toggle chips (Web, PC control,
+ * Thinking, Knowledge) are state you need to read at a glance, so they stay at full strength. */
+html[data-layout='calm'] #ptyComposer .composer-row > :not(.plus-btn):not(.send-btn):not(.web-btn) {
   opacity: 0.45;
   transition: opacity 0.16s ease;
 }
-html[data-layout='calm'] #ptyComposer:hover .composer-row > :not(.plus-btn):not(.send-btn),
-html[data-layout='calm'] #ptyComposer:focus-within .composer-row > :not(.plus-btn):not(.send-btn) { opacity: 1; }
+html[data-layout='calm'] #ptyComposer:hover .composer-row > :not(.plus-btn):not(.send-btn):not(.web-btn),
+html[data-layout='calm'] #ptyComposer:focus-within .composer-row > :not(.plus-btn):not(.send-btn):not(.web-btn) { opacity: 1; }
 html[data-layout='calm'] #ptyComposer { border-radius: 20px; }
 html[data-layout='calm'] #ptyInput { font-size: 14.5px; }
 
