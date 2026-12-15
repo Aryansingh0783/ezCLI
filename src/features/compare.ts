@@ -12,7 +12,6 @@ const Compare = (() => {
   let sheet = null;
   let rows = [];
   let seq = 0;
-  let broadcasting = false;
   let typedForBroadcast = '';
 
   const members = (s) => (s && s.compareGroup ? state.sessions.filter((x) => x.compareGroup === s.compareGroup) : []);
@@ -220,12 +219,7 @@ const Compare = (() => {
       if (!others.length || state.compareSendAll === false) return originalCompose();
       typedForBroadcast = $('ptyInput').value.trim();
       const hadAttachments = (s.imageRefs && s.imageRefs.length) || (s.context && s.context.length);
-      broadcasting = true;
-      try {
-        await originalCompose();
-      } finally {
-        broadcasting = false;
-      }
+      await originalCompose();
       if (typedForBroadcast) {
         const text = typedForBroadcast;
         // Each member gets the same message, but never into a question it is stuck on.

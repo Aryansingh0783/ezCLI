@@ -1,4 +1,5 @@
 import { $, active, esc, hooks, space, state } from '../app';
+import { everyWhileVisible } from '../core/timers';
 /* Starter prompts under the home message box.
  *
  * A few one-click ideas that fit the project you are in: if git shows uncommitted work the first
@@ -72,6 +73,6 @@ hooks.boot.push(() => {
 });
 hooks.view.push(() => Starters.render());
 hooks.tabs.push(() => Starters.render());
-setInterval(() => {
+everyWhileVisible(() => {
   if (document.documentElement.dataset.layout === 'calm' && !active()) Starters.render();
 }, 6000);

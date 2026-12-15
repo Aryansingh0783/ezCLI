@@ -48,7 +48,6 @@ export const ChatView = {
   open: new Set(),
   shut: new Set(),
   expanded: new Set(),
-  cache: new Map(),
   FEED: new Set(['claude-code', 'claude-chat', 'codex', 'opencode', 'deepseek', 'freebuff', 'gemini']),
   /** How often each feed is read. OpenCode runs a command to export, so it is read less often. */
   every(s) {
@@ -954,6 +953,8 @@ hooks.boot.push(() => {
 });
 hooks.sent.push((s, text, opts) => ChatView.onSent(s, text, opts));
 hooks.view.push(() => ChatView.apply(true));
+// a closed session's "show more" count is not needed again
+hooks.closing.push((s) => ChatView.lim.delete(s.id));
 hooks.tabs.push(() => ChatView.apply());
 hooks.idle.push(() => ChatView.tick());
 hooks.output.push(() => {

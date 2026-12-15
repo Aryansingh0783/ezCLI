@@ -2,6 +2,7 @@ import type { Agent } from '../stores/app';
 import { $, active, agent, esc, hooks, prefs, savePrefs, state } from '../app';
 import { late } from '../late';
 import { registerCommand } from './palette';
+import { everyWhileVisible } from '../core/timers';
 /* Usage meters in the style of the Claude desktop app: a small context ring in the session's
  * message box, a popover with the context window and plan usage limits as thin bars, and an
  * all-agents view in the Usage dialog.
@@ -249,7 +250,7 @@ hooks.idle.push((s) => {
   Meters.renderButton();
 });
 hooks.launched.push(() => Meters.renderButton());
-setInterval(() => {
+everyWhileVisible(() => {
   const s = active();
   if (s) Meters.remember(s);
   Meters.renderButton();

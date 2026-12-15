@@ -25,8 +25,6 @@ const LIMIT_PATTERNS = [
 const stripAnsi = (s) => String(s).replace(/\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07]*(?:\x07|\x1b\\)|\x1b[@-Z\\-_]/g, '');
 
 const Router = (() => {
-  const COOLDOWN = 5 * 60 * 1000;
-
   function looksLimited(text) {
     const t = stripAnsi(text);
     return LIMIT_PATTERNS.some((re) => re.test(t));

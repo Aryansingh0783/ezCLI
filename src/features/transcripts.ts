@@ -1,5 +1,5 @@
 import { $, ICONS, PREFS_KEY, active, agent, basename, confirmDialog, copy, esc, hooks, invoke, modelLabel, openMenu, prefs, snapshotParked, state, toast } from '../app';
-import { ChatView, chatExportHtml, chatExportable, chatMarkdown } from './chat';
+import { chatExportHtml, chatExportable, chatMarkdown } from './chat';
 import { registerCommand } from './palette';
 import { late } from '../late';
 /* Session export and searchable transcripts.

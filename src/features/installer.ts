@@ -1,6 +1,7 @@
 import { $, agent, esc, hooks, invoke, listen, reloadAgents, renderOnboarding, safe, state, toast } from '../app';
 import { registerCommand } from './palette';
 import { late } from '../late';
+import { everyWhileVisible } from '../core/timers';
 /* In-app agent installer: run an agent's documented install command (the
  * same string already shown in Settings/Health check) without leaving ezCLI.
  *
@@ -220,7 +221,7 @@ hooks.boot.push(() => {
     });
   };
   sync();
-  setInterval(sync, 4000);
+  everyWhileVisible(sync, 4000);
 });
 
 registerCommand({ group: 'App', label: 'Install all agents', run: () => Installer.openAll() });

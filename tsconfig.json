@@ -10,7 +10,9 @@
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
     "strict": false,
-    "noImplicitAny": false
+    "noImplicitAny": false,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
   },
   "include": ["src"],
   "exclude": ["src/**/*.test.ts"]
