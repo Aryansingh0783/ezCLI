@@ -1,4 +1,4 @@
-import { active, agent, confirmDialog, effortLabel, hooks, invoke, openMenu, pick, prefs, restartSession, savePrefs, sendText, sleep, toast } from '../app';
+import { active, agent, confirmDialog, effortLabel, hooks, invoke, openMenu, pick, prefs, renderHead, restartSession, savePrefs, sendText, sleep, toast } from '../app';
 import { late } from '../late';
 import { setKV } from '../core/html';
 /* Tools for offline models (Ollama). A local model has no web, no skills and no terminal of its own, so
@@ -7,6 +7,8 @@ import { setKV } from '../core/html';
  *   SEARCH: <query>   search the web, read the top pages, give the model the text
  *   SKILL: <name>     give the model one of your skills (~/.claude/skills)
  *   RUN: <command>    run one PowerShell command on your PC, but only after you click Run on it
+ *   LIST: <folder>    show what is in one folder, after you click Run on it
+ *   READ: <file>      read one text file, after you click Run on it
  *   KNOW: <query>     search the files you added to Knowledge (features/knowledge.js)
  *
  * The "Web" button picks auto (search when the model does not know), always, or off. The "Terminal"
@@ -18,7 +20,7 @@ export const WebSearch = {
   MAX_STEPS: 4,
   /** Things a frozen model cannot know, so there is no point asking it first. */
   FRESH: /\b(latest|newest|current(ly)?|today|tonight|yesterday|this (week|month|year)|right now|news|recent(ly)?|just (released|announced)|release date|price of|stock|score|weather|who won|202[5-9]|2030)\b/i,
-  TOOLS: ['SEARCH', 'BROWSE', 'SKILL', 'RUN', 'KNOW', 'IMAGE', 'VIDEO'],
+  TOOLS: ['SEARCH', 'BROWSE', 'SKILL', 'RUN', 'LIST', 'READ', 'KNOW', 'IMAGE', 'VIDEO'],
 
   /** The tool a reply asks for, or null. A request is a reply that is nothing but the one line
    *  ("SEARCH: weather in Delhi"), allowing for the dressing small models add: bold, backticks, a bullet,
@@ -29,10 +31,10 @@ export const WebSearch = {
     if (!lines.length || lines.length > 3 || lines.join(' ').length > 600) return null;
     for (const raw of lines) {
       const line = raw.replace(/^(?:[-*>•]|\d+[.)])\s+/, '').replace(/[*_`]+/g, '').trim();
-      const m = /^(SEARCH|BROWSE|SKILL|RUN|KNOW|IMAGE|VIDEO)\s*:\s*(.+)$/i.exec(line);
+      const m = /^(SEARCH|BROWSE|SKILL|RUN|LIST|READ|KNOW|IMAGE|VIDEO)\s*:\s*(.+)$/i.exec(line);
       if (!m) continue;
       const arg = m[2].replace(/^["“”'<\[(]+|["“”'>\])]+$/g, '').trim().slice(0, 400);
-      if (!arg || /^<?(query|name|https address|one powershell command|description)>?$/i.test(arg)) return null;
+      if (!arg || /^<?(query|name|https address|one powershell command|folder path|file path|description)>?$/i.test(arg)) return null;
       return { kind: m[1].toUpperCase(), arg };
     }
     return null;
@@ -65,6 +67,16 @@ export const WebSearch = {
   /** Ollama-only helpers (`/set`, `ollama ps`, `ollama show`) must not be sent to other local runners. */
   isOllama(s) {
     return Boolean(s && (s.agentId === 'ollama' || s.agentId === 'ollama-cloud'));
+  },
+
+  /** One switch for a local model's reach into this PC, shared by the chip under the message box and the
+   *  header button. Nothing is ever done without a click on that exact action, so no restart is needed. */
+  setPcAccess(on) {
+    prefs.termMode = on ? 'ask' : 'off';
+    savePrefs();
+    this.sync();
+    renderHead();
+    toast(on ? 'PC control is on. The model may ask to run a command, look in a folder or read a file; nothing happens until you click Run on it.' : 'PC control is off. The model cannot touch your PC.');
   },
 
   terminalOn() {
@@ -155,7 +167,7 @@ export const WebSearch = {
     if (typeof late.Knowledge !== 'undefined' && late.Knowledge.usable()) parts.push('KNOW: <query> (search the files the user added to Knowledge; use it when the question may be about their own documents or code)');
     // pictures and video are offered once they are set up (Create in the sidebar), so a model is not told about a tool that cannot work
     if (typeof late.Create !== 'undefined' && late.Create.usable()) parts.push('IMAGE: <description> (make a picture on this computer when the user asks for one)', 'VIDEO: <description> (make a short silent video clip; it takes several minutes)');
-    if (this.terminalOn()) parts.push('RUN: <one PowerShell command> (the user approves it first; use it only when the user asks you to do something on their PC)');
+    if (this.terminalOn()) parts.push('RUN: <one PowerShell command> (the user approves it first; use it only when the user asks you to do something on their PC)', 'LIST: <folder path> (see what is in one folder on their PC; the user approves it first)', 'READ: <file path> (read one text file on their PC, the first 64 KB; the user approves it first)');
     const tools = parts.map((p) => p.split(':')[0]);
     if (s.toolsIntro) {
       return { text: ` [Reminder: you are ${s.modelId || 'a local model'}, not Claude. Do not guess.${tools.length ? ` Tools as before (real, run by the app; you do have web access through them, but search only for facts newer than your training): ${tools.join(', ')}; reply with only that one line when you use one.` : ''}]`, tools: tools.length };
@@ -360,11 +372,11 @@ export const WebSearch = {
           ? `Skill "${got[0]}": ${got[1].replace(/\s*\n\s*/g, ' ')} Follow this skill for my request.`
           : `There is no skill called "${arg}". Carry on without it.`;
         await this.reply(s, msg, got ? `Loaded the skill “${got[0]}”` : `No skill called “${arg}”`);
-      } else if (kind === 'RUN') {
+      } else if (kind === 'RUN' || kind === 'LIST' || kind === 'READ') {
         if (!this.terminalOn()) {
-          await this.reply(s, 'The terminal is turned off, so you cannot run commands. Tell me what you would have run and that I can turn the Terminal button on.', 'Terminal is off');
+          await this.reply(s, 'PC control is turned off, so you cannot use this on my PC. Tell me what you would have done and that I can turn PC control on.', 'PC control is off');
         } else {
-          s.runAsk = { cmd: arg };
+          s.runAsk = { kind, cmd: arg };
           late.ChatView.apply(true);
         }
       }
@@ -392,6 +404,12 @@ export const WebSearch = {
     }
     s.webBusy = true;
     try {
+      if (ask.kind === 'LIST' || ask.kind === 'READ') {
+        const text = await (ask.kind === 'LIST' ? invoke('pc_list', { path: ask.cmd }) : invoke('pc_read', { path: ask.cmd })).catch((e) => `Could not do that: ${e}`);
+        const what = ask.kind === 'LIST' ? 'Folder' : 'File';
+        await this.reply(s, `${what} ${ask.cmd}: ${String(text).replace(/\s*\n\s*/g, ' | ')} Now continue with my request.`, `${ask.kind === 'LIST' ? 'Looked in' : 'Read'}: ${ask.cmd}`, String(text).slice(0, 1200));
+        return;
+      }
       const r = await invoke('run_approved_command', { command: ask.cmd, cwd: s.cwd || '' });
       const out = r.output || '(no output)';
       const status = r.timedOut ? 'it was stopped after 60 seconds' : `exit code ${r.exit ?? '?'}`;
@@ -591,17 +609,12 @@ export const WebSearch = {
       t.type = 'button';
       t.id = 'btnTerm';
       t.className = 'web-btn';
-      t.addEventListener('click', () => {
-        prefs.termMode = this.terminalOn() ? 'off' : 'ask';
-        savePrefs();
-        this.sync();
-        toast(this.terminalOn() ? 'Terminal: ask. The model may propose a command; nothing runs until you click Run on it.' : 'Terminal: off. The model cannot run commands.');
-      });
+      t.addEventListener('click', () => this.setPcAccess(!this.terminalOn()));
       grow.before(t);
     }
     t.hidden = false;
     t.dataset.mode = this.terminalOn() ? 'auto' : 'off';
-    setKV(t, this.terminalOn() ? 'Terminal: ask' : 'Terminal: off');
+    setKV(t, this.terminalOn() ? 'PC control: ask' : 'PC control: off');
     t.title = 'When on, the model can propose a PowerShell command. You see it and click Run, or Skip.';
     let e = document.getElementById('btnEffort');
     if (!e) {
