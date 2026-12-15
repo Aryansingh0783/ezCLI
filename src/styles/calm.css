@@ -112,12 +112,12 @@ html[data-layout='calm'] .session-head > .head-chip.granted { opacity: 1; }
 
 /* composer helpers (Ctrl+C, Esc, History, Prompts) are there, but not shouting. The toggle chips (Web, PC control,
  * Thinking, Knowledge) are state you need to read at a glance, so they stay at full strength. */
-html[data-layout='calm'] #ptyComposer .composer-row > :not(.plus-btn):not(.send-btn):not(.web-btn) {
+html[data-layout='calm'] #ptyComposer .composer-row > :not(.plus-btn):not(.send-btn):not(.web-btn):not(.composer-right):not(.composer-mode):not(.composer-more) {
   opacity: 0.45;
   transition: opacity 0.16s ease;
 }
-html[data-layout='calm'] #ptyComposer:hover .composer-row > :not(.plus-btn):not(.send-btn):not(.web-btn),
-html[data-layout='calm'] #ptyComposer:focus-within .composer-row > :not(.plus-btn):not(.send-btn):not(.web-btn) { opacity: 1; }
+html[data-layout='calm'] #ptyComposer:hover .composer-row > :not(.plus-btn):not(.send-btn):not(.web-btn):not(.composer-right):not(.composer-mode):not(.composer-more),
+html[data-layout='calm'] #ptyComposer:focus-within .composer-row > :not(.plus-btn):not(.send-btn):not(.web-btn):not(.composer-right):not(.composer-mode):not(.composer-more) { opacity: 1; }
 html[data-layout='calm'] #ptyComposer { border-radius: 20px; }
 html[data-layout='calm'] #ptyInput { font-size: 14.5px; }
 
