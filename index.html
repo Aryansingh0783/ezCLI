@@ -390,6 +390,14 @@
         </div>
       </div>
       <div class="settings-section">
+        <h3>PC control</h3>
+        <p class="note">Lets Claude Code, Codex, OpenCode, Gemini and Antigravity see your screen and use the mouse and keyboard once you turn it on for a session, and lets a local model list folders, read files and run commands, each one only after you click Run. This test checks that this computer can do it. It takes one screenshot and sends no click or keystroke.</p>
+        <div class="row-actions">
+          <button class="btn" id="pcSelfTest">Test PC control</button>
+        </div>
+        <div class="note" id="pcSelfTestResult" role="status" aria-live="polite"></div>
+      </div>
+      <div class="settings-section">
         <h3>General</h3>
         <label class="term-pref-row"><span>Your name (for the greeting)</span>
           <input id="prefName" class="select" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Optional" aria-label="Your name" /></label>

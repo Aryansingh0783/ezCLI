@@ -190,7 +190,7 @@ fn grab_primary_rgb() -> Result<(Vec<u8>, u32, u32)> {
 
 #[cfg(not(windows))]
 fn grab_primary_rgb() -> Result<(Vec<u8>, u32, u32)> {
-    Err(anyhow!("screen capture is only implemented on Windows so far"))
+    crate::pc_tools::grab_primary_rgb()
 }
 
 /// Box-filter downscale of packed RGB to at most `max_w` wide, keeping aspect.

@@ -242,9 +242,9 @@ mod imp {
 #[cfg(not(windows))]
 mod imp {
     use super::Action;
-    use anyhow::{anyhow, Result};
-    pub fn perform(_action: &Action) -> Result<String> {
-        Err(anyhow!("input injection is only implemented on Windows so far"))
+    use anyhow::Result;
+    pub fn perform(action: &Action) -> Result<String> {
+        crate::pc_tools::perform(action)
     }
 }
 

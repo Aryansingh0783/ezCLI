@@ -34,6 +34,8 @@ mod media;
 mod open_in;
 mod pathutil;
 mod pc_control;
+#[cfg(not(windows))]
+mod pc_tools;
 mod pty_mgr;
 mod rag;
 mod remote;
@@ -1082,6 +1084,16 @@ fn local_skill_text(name: String) -> Option<(String, String)> {
 
 /// Run one PowerShell command and return what it printed. The chat calls this only after the user clicks
 /// Run on that exact command.
+/// Try PC control on this machine and report what works (one screenshot; no click or keystroke is sent).
+#[tauri::command]
+async fn pc_selftest() -> pc_control::SelfTest {
+    tauri::async_runtime::spawn_blocking(pc_control::selftest).await.unwrap_or_else(|_| pc_control::SelfTest {
+        platform: std::env::consts::OS.to_string(),
+        screenshot: pc_control::Check { ok: false, detail: "The test stopped unexpectedly.".into() },
+        input: pc_control::Check { ok: false, detail: "The test stopped unexpectedly.".into() },
+    })
+}
+
 /// A folder's entries, for a local model the user allowed to look. Called only after a click on that exact path.
 #[tauri::command]
 async fn pc_list(path: String) -> Result<String, String> {
@@ -1435,6 +1447,7 @@ pub fn run() {
             local_skill_text,
             run_approved_command,
             pc_list,
+            pc_selftest,
             pc_read,
             rag_add,
             rag_sources,
