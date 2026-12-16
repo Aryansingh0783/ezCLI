@@ -32,6 +32,38 @@ impl PcControlStore {
     }
 }
 
+/// One line of the self-test report.
+#[derive(serde::Serialize)]
+pub struct Check {
+    pub ok: bool,
+    pub detail: String,
+}
+
+/// What PC control can do on this machine, found by trying it: take one screenshot, and name the tool that would
+/// inject input (nothing is clicked or typed).
+#[derive(serde::Serialize)]
+pub struct SelfTest {
+    pub platform: String,
+    pub screenshot: Check,
+    pub input: Check,
+}
+
+pub fn selftest() -> SelfTest {
+    let screenshot = match crate::capture::primary_screen() {
+        Ok(c) => Check { ok: true, detail: format!("Captured the primary screen ({}x{}).", c.source_width, c.source_height) },
+        Err(e) => Check { ok: false, detail: e.to_string() },
+    };
+    #[cfg(windows)]
+    let input: anyhow::Result<String> = Ok("Windows SendInput".to_string());
+    #[cfg(not(windows))]
+    let input: anyhow::Result<String> = crate::pc_tools::backend_name();
+    let input = match input {
+        Ok(tool) => Check { ok: true, detail: format!("Mouse and keyboard are driven with {tool}.") },
+        Err(e) => Check { ok: false, detail: e.to_string() },
+    };
+    SelfTest { platform: std::env::consts::OS.to_string(), screenshot, input }
+}
+
 #[cfg(test)]
 mod tests {
     use super::PcControlStore;

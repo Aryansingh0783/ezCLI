@@ -59,6 +59,7 @@ export function mockScript(agentList) {
     graphify_status: { installed: true, installer: '', agents: ['claude'], version: '1' },
     brain_status: { projects: 0, built: false },
     llama_status: { installed: false, path: '', plan: 'the Vulkan build' },
+    pc_selftest: { platform: 'linux', screenshot: { ok: false, detail: 'No screenshot tool is installed. Install a screenshot tool: maim or scrot.' }, input: { ok: true, detail: 'Mouse and keyboard are driven with xdotool.' } },
     detect_system_profile: { logicalCpuCores: 8, totalMemoryGib: 32, gpuName: 'Demo GPU', gpuVramMib: 12288 },
     local_models_scan: [{ path: '/m/a-Q4_K_M.gguf', name: 'a-Q4_K_M', bytes: 5e9, quant: 'Q4_K_M', source: 'Downloads' }],
     llama_latest: 'b9999',
@@ -198,6 +199,19 @@ if (direct) (async () => {
           if (!buttons.afterOne.includes('Delete the file?')) problems.push(`${tag}: the first Uninstall click did not ask again`);
           if (buttons.deletedEarly) problems.push(`${tag}: a model file was deleted on the first click`);
           if (!buttons.deleted) problems.push(`${tag}: the second click did not delete the model file`);
+        }
+        if (btn === 'settingsBtn') {
+          // Settings > PC control: the test button reports what works and what to install, with nothing sent to the PC
+          const report = await page.evaluate(async () => {
+            const button = document.getElementById('pcSelfTest');
+            if (!button) return null;
+            button.scrollIntoView();
+            button.click();
+            await new Promise((r) => setTimeout(r, 150));
+            return document.getElementById('pcSelfTestResult').textContent;
+          });
+          if (report === null) problems.push(`${tag}: Settings has no "Test PC control" button`);
+          else if (!/✗ Screenshot: No screenshot tool is installed/.test(report) || !/✓ Mouse and keyboard: .*xdotool/.test(report)) problems.push(`${tag}: the PC control test did not show its report: ${report}`);
         }
         if (btn === 'createBtn') {
           // set up and a model installed: a description becomes a job and the finished picture is shown

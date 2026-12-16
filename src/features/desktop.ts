@@ -340,3 +340,24 @@ hooks.boot.push(() => {
 });
 
 registerCommand({ group: 'Session', label: 'Voice typing', keys: 'Ctrl Alt D', run: () => dictate() });
+
+// Settings > PC control: try it, and say what works and what to install when it does not.
+hooks.boot.push(() => {
+  const button = $('pcSelfTest');
+  const out = $('pcSelfTestResult');
+  if (!button || !out) return;
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    out.textContent = 'Testing…';
+    try {
+      const r = await invoke('pc_selftest', {});
+      const line = (name, c) => `${c.ok ? '✓' : '✗'} ${name}: ${c.detail}`;
+      out.textContent = [line('Screenshot', r.screenshot), line('Mouse and keyboard', r.input)].join('\n');
+    } catch (e) {
+      out.textContent = `The test could not run: ${e}`;
+    } finally {
+      button.disabled = false;
+    }
+  });
+  out.style.whiteSpace = 'pre-line';
+});

@@ -114,6 +114,12 @@ export interface ChatPage {
   truncated: boolean;
 }
 
+/** `pc_control::Check` in src-tauri/src/pc_control.rs */
+export interface Check {
+  ok: boolean;
+  detail: string;
+}
+
 /** `local_tools::CommandResult` in src-tauri/src/local_tools.rs */
 export interface CommandResult {
   output: string;
@@ -423,6 +429,13 @@ export interface RepoStatus {
   files: GitFile[];
 }
 
+/** `pc_control::SelfTest` in src-tauri/src/pc_control.rs */
+export interface SelfTest {
+  platform: string;
+  screenshot: Check;
+  input: Check;
+}
+
 /** `local_tools::Skill` in src-tauri/src/local_tools.rs */
 export interface Skill {
   name: string;
@@ -684,10 +697,12 @@ export interface Commands {
   open_web_chat: { args: { provider: string }; result: void };
   /** Open another ezCLI window. `handoff` names a stashed tab to adopt. Async on purpose: creating a window from a synchronous command blocks the main thread on Windows and the call never returns. (features.rs) */
   open_window: { args: { handoff?: string | null }; result: string };
-  /** Run one PowerShell command and return what it printed. The chat calls this only after the user clicks Run on that exact command. A folder's entries, for a local model the user allowed to look. Called only after a click on that exact path. (lib.rs) */
+  /** A folder's entries, for a local model the user allowed to look. Called only after a click on that exact path. (lib.rs) */
   pc_list: { args: { path: string }; result: string };
   /** A text file's contents, for a local model the user allowed to look. Called only after a click on that exact path. (lib.rs) */
   pc_read: { args: { path: string }; result: string };
+  /** Run one PowerShell command and return what it printed. The chat calls this only after the user clicks Run on that exact command. Try PC control on this machine and report what works (one screenshot; no click or keystroke is sent). (lib.rs) */
+  pc_selftest: { args: Record<string, never>; result: SelfTest };
   /** Does the CLI still have a stored conversation with this id? (lib.rs) */
   provider_session_exists: { args: { agentId: string; sessionId: string }; result: boolean };
   /** features.rs */
@@ -844,6 +859,7 @@ export const COMMAND_NAMES = [
   'open_window',
   'pc_list',
   'pc_read',
+  'pc_selftest',
   'provider_session_exists',
   'pty_tail',
   'rag_add',
