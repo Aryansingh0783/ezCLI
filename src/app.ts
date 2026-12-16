@@ -1773,6 +1773,8 @@ export function renderHead() {
   const dot = sessionDot(s);
   $('headStatus').innerHTML = `<span class="status-dot ${dot}"></span>`;
   $('headTitle').textContent = `${s.title}`;
+  const sp = space(s.spaceId);
+  $('headCrumb').textContent = sp ? `${sp.name || sp.path} /` : '';
 
   const agentEl = $('headAgent');
   if (agentEl) {
@@ -1787,6 +1789,8 @@ export function renderHead() {
     const name = modelLabel(a, s.modelId);
     modelEl.hidden = !name;
     modelEl.textContent = name;
+    const st = document.getElementById('composerStatus');
+    if (st) st.textContent = [a ? a.label : '', name, s.status === 'running' ? 'Running' : 'Idle'].filter(Boolean).join(' · ');
     modelEl.title = `Model: ${name}. Select another model to start a fresh session.`;
   }
 
