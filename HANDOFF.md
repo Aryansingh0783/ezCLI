@@ -32,34 +32,24 @@ palettes); sidebar labels use `--rf*` tokens (were invisible on light palettes w
 Sidebar Recents list no longer collapses below ~650 px height. Toggle chips and the session header's
 agent/model/PC-control chips are always visible (the calm layout used to dim them to 45% / hide them).
 
-**Next, in this order**
-1. Header chips (`.head-chip`, `.head-agent`, `.head-control`, `.head-connectors`) are styled in 8 places across
-   `styles.css`, `refine.css`, `reference.css`, `glass.css`, `calm.css`, `v4.css`; give them one stylesheet
-   like `composer.css` (borderless text today; should read as controls).
-2. Same for the sidebar (`.rail-*`): rules in `calm.css`, `claude.css`, `v4.css`, `interact.css`, and a
-   `:root:root:root` hack in `calm.css` that goes away once it has one owner.
-3. One token set: `--faint` is defined in four files with `:root:root` specificity hacks. Define each
-   semantic token once; stop hardcoding colours (`#fff`, `#1f1d19`) in rules.
-4. Then dialogs (Models, Settings, Create), chat typography, home.
-Rule of thumb: move rules into one file per component first with **no visual change** (shots-diff shows 0),
-then restyle. Check with the harness; I caused and caught two regressions (hidden helper chips reappearing; a
-media block split in the wrong place) that way.
+**Also merged since:** terminal history is a setting (`termScrollback`, default 10,000 lines instead of 20,000);
+narrow-header PC chip; contrast scanner covers dialogs, `::before/::after` text and below-the-fold text;
+terminal palettes are contrast-tested (`core/term-themes.ts`); PC control now works on Linux/macOS
+(`src-tauri/src/pc_tools.rs`: grim/gnome-screenshot/spectacle/maim/scrot/screencapture + xdotool/ydotool/cliclick)
+with a Settings > PC control self-test (`pc_selftest`). Header chips have one stylesheet
+(`src/styles/session-head.css`, pill chips). `app.ts` is being split: menus + usage moved to
+`src/features/menus.ts` (re-exported from app.ts, so imports did not change).
 
-**Other changes in this stretch (all merged)**
-- Cleanup (#74): `src/core/timers.ts` `everyWhileVisible()` pauses 7 redraw-only timers while the window is
-  hidden (saving, queue drain and the main `tick` deliberately keep running); dead code removed; compiler
-  `noUnusedLocals`/`noUnusedParameters` on. Terminal scrollback is still 20,000 lines per session
-  (~40 MB per full session measured in headless Chrome, noisy); not changed.
-- PC control for local models (#76): the header button works for Ollama, LM Studio and llama.cpp
-  (previously greyed out because the PC-control tool server only exists for Claude Code, Codex, OpenCode,
-  Gemini and Antigravity). It flips `prefs.termMode` (same switch as the "PC control: ask/off" chip), no
-  restart. New `LIST:` / `READ:` requests beside `RUN:` (`pc_list`, `pc_read`); every action waits for a
-  click. **Not verified with a real local model**, and the CLI agents' screenshot/mouse/keyboard tools were
-  never run against a real display (their server logic passes 19 unit tests).
-- Environment notes: GitHub MCP tools are retired in this setup; use `gh api` (REST). Rust builds in a fresh
-  container need `apt-get install libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev
-  librsvg2-dev patchelf libssl-dev pkg-config`. Releases are still only cut when the owner says
-  "release X.Y.Z"; the last release was 5.15.10.
+**Still to do**
+1. Sidebar (`.rail-*`): rules in `calm.css`, `claude.css`, `v4.css`, `interact.css`, plus a `:root:root:root`
+   hack in `calm.css`; give it one stylesheet like `session-head.css`.
+2. Tokens: `--faint` / `--ink-faint` are defined per theme in `styles.css`, `refine.css`, `reference.css`,
+   `v4.css`. They are layered by palette, so merge them one palette at a time with `npm run contrast` + `shots-diff`.
+3. Restyle Models / Settings / Create dialogs, chat typography and home.
+4. Keep splitting `app.ts` (about 3,300 lines): attachments, onboarding/import sheets, shortcuts, spaces.
+   Method: move a block, add `export` to what it needs, re-export from app.ts, `tsc`, smoke, `shots-diff` = 0.
+5. Unverified on real hardware: PC control on Linux/macOS, the llama.cpp crash (0xC0000005) on Windows, the
+   Thinking fold on a real model. Use the PC-control self-test and the crash diagnostics.
 
 ## v5.14.x and v5.15.0 (2026-11-13)
 
