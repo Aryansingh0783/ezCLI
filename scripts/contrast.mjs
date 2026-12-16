@@ -3,7 +3,11 @@
  * text a person could not read. Text under 3:1 is reported as a failure, under 4.5:1 as weak.
  *
  *   npm run build && PW_CHROME=/path/to/chrome node scripts/contrast.mjs [palette,...] [--weak]
- * Exit code 1 when anything is under 3:1, so it can gate a change. */
+ * Exit code 1 when anything is under 3:1, so it can gate a change; a screen that fails to open also fails the run.
+ *
+ * What it does not see: text drawn by ::before/::after, text outside the first viewport, the terminal canvas, and text
+ * over a gradient or picture (those are skipped, not judged). A pass means "no measurable text under 3:1", not "every
+ * pixel of text was checked". */
 import { chromium } from 'playwright';
 import { agents, mockScript, serve } from './ui-smoke.mjs';
 
@@ -13,6 +17,20 @@ const named = args.find((a) => !a.startsWith('--'));
 const PALETTES = (named || 'claude,claude-dark,daylight,mist,grape,sunset,forest,midnight,nebula,ocean').split(',');
 const DARK = new Set(['midnight', 'nebula', 'ocean', 'claude-dark']);
 const LOCAL_MODEL = 'M:\\AI\\models\\Qwen3.8-27B-Uncensored-Q4_K_M.gguf';
+
+/** Opens a screen by its sidebar button and insists that its dialog really opened, so a broken button fails the run
+ *  instead of the next picture (or the next scan) quietly showing whatever was on screen before. */
+async function openScreen(page, btn) {
+  const el = await page.$('#' + btn);
+  if (!el) throw new Error(`#${btn} is not on the page`);
+  await el.click({ timeout: 3000 });
+  try {
+    await page.waitForSelector('dialog[open]', { timeout: 3000 });
+  } catch {
+    throw new Error(`#${btn} was clicked but no dialog opened`);
+  }
+  await page.waitForTimeout(350);
+}
 
 const srv = await serve();
 const url = `http://127.0.0.1:${srv.address().port}/`;
@@ -87,10 +105,7 @@ for (const palette of PALETTES) {
   let page = await fresh(palette);
   note('home', await page.evaluate(SCAN));
   for (const btn of ['modelsBtn', 'settingsBtn', 'createBtn']) {
-    const el = await page.$('#' + btn);
-    if (!el) continue;
-    await el.click().catch(() => {});
-    await page.waitForTimeout(400);
+    await openScreen(page, btn);
     note(btn.replace('Btn', ''), await page.evaluate(SCAN));
     await page.keyboard.press('Escape');
     await page.waitForTimeout(120);
