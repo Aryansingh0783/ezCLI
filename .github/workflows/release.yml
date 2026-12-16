@@ -84,7 +84,11 @@ jobs:
           curl -fsSL "https://github.com/tauri-apps/tauri/releases/download/$tag/$asset" -o "$RUNNER_TEMP/$asset"
           case "$asset" in
             *.tgz) tar -xzf "$RUNNER_TEMP/$asset" -C "$dir" ;;
-            *) unzip -o -q "$RUNNER_TEMP/$asset" -d "$dir" ;;
+            # Git Bash on the Windows runner image no longer ships `unzip`; fall back to 7-Zip, then PowerShell.
+            *) if command -v unzip >/dev/null 2>&1; then unzip -o -q "$RUNNER_TEMP/$asset" -d "$dir"
+               elif command -v 7z >/dev/null 2>&1; then 7z x -y -bso0 "$RUNNER_TEMP/$asset" -o"$dir"
+               else powershell -NoProfile -Command "Expand-Archive -Force -LiteralPath '$(cygpath -w "$RUNNER_TEMP/$asset")' -DestinationPath '$(cygpath -w "$dir")'"
+               fi ;;
           esac
           chmod +x "$dir"/cargo-tauri* || true
           echo "$dir" >> "$GITHUB_PATH"
