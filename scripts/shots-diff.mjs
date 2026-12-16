@@ -17,8 +17,9 @@ let changed = 0;
 for (const n of names) {
   const pa = path.join(a, n);
   const pb = path.join(b, n);
-  if (!fs.existsSync(pa)) { console.log(`${n}: new`); changed++; continue; }
-  if (!fs.existsSync(pb)) { console.log(`${n}: removed`); changed++; continue; }
+  // a picture in only one folder is a change too; keep a copy of it so the diff folder shows what appeared or went
+  if (!fs.existsSync(pa)) { console.log(`${n}: new`); changed++; if (outDir) fs.copyFileSync(pb, path.join(outDir, n.replace(/\.png$/, '.added.png'))); continue; }
+  if (!fs.existsSync(pb)) { console.log(`${n}: removed`); changed++; if (outDir) fs.copyFileSync(pa, path.join(outDir, n.replace(/\.png$/, '.removed.png'))); continue; }
   const r = await page.evaluate(async ([x, y]) => {
     const load = (s) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.src = s; });
     const [ia, ib] = await Promise.all([load(x), load(y)]);
