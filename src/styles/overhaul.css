@@ -173,10 +173,11 @@
 :root:root:root .composer-status::before { content: '■ '; color: var(--brand); }
 :root:root:root .composer-status:empty { display: none; }
 :root:root:root dialog.sheet::after {
-  content: 'esc close  ·  tab next  ·  enter confirm'; display: block; position: sticky; bottom: 0;
+  content: 'esc close'; display: block; position: sticky; bottom: 0;
   padding: 8px 16px; border-top: 1px solid var(--o-line); background: var(--bg); color: var(--muted);
   font-size: 11px; letter-spacing: 0.04em; text-align: right;
 }
 :root:root:root #settingsSheet::after { content: 'esc close  ·  ↑/↓ scroll  ·  changes save automatically'; }
-:root:root:root .models-sheet::after { content: 'esc close  ·  ↑/↓ scroll  ·  enter select'; }
-:root:root:root #confirmSheet::after, :root:root:root #onboardingSheet::after { content: 'esc cancel  ·  enter confirm'; }
+:root:root:root .models-sheet::after { content: 'esc close  ·  ↑/↓ scroll'; }
+:root:root:root #confirmSheet::after { content: 'esc cancel  ·  tab switch  ·  enter pick'; }
+:root:root:root #onboardingSheet::after { content: none; display: none; }
