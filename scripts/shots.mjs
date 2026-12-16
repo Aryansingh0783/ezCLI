@@ -18,6 +18,20 @@ const DARK = new Set(['midnight', 'nebula', 'ocean', 'claude-dark']);
 const SIZES = [[1440, 900], [980, 700]];
 const LOCAL_MODEL = 'M:\\AI\\models\\Qwen3.8-27B-Uncensored-Q4_K_M.gguf';
 
+/** Opens a screen by its sidebar button and insists that its dialog really opened, so a broken button fails the run
+ *  instead of the next picture (or the next scan) quietly showing whatever was on screen before. */
+async function openScreen(page, btn) {
+  const el = await page.$('#' + btn);
+  if (!el) throw new Error(`#${btn} is not on the page`);
+  await el.click({ timeout: 3000 });
+  try {
+    await page.waitForSelector('dialog[open]', { timeout: 3000 });
+  } catch {
+    throw new Error(`#${btn} was clicked but no dialog opened`);
+  }
+  await page.waitForTimeout(350);
+}
+
 const srv = await serve();
 const url = `http://127.0.0.1:${srv.address().port}/`;
 const browser = await chromium.launch(process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME } : {});
@@ -44,10 +58,7 @@ for (const palette of PALETTES) {
     let page = await fresh(palette, w, h);
     await shot(page, 'home');
     for (const [btn, name] of [['modelsBtn', 'models'], ['settingsBtn', 'settings'], ['createBtn', 'create']]) {
-      const el = await page.$('#' + btn);
-      if (!el) continue;
-      await el.click().catch(() => {});
-      await page.waitForTimeout(450);
+      await openScreen(page, btn);
       await shot(page, name);
       await page.keyboard.press('Escape');
       await page.waitForTimeout(150);

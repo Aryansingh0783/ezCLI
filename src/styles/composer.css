@@ -4,8 +4,9 @@
  *   ( ○ Web auto ) ( ○ PC control off ) ( ○ Thinking ) ( ○ Knowledge )
  *
  * Quiet buttons on the left, the model as one pill with the usage ring beside it on the right, and the
- * toggle chips on their own row, each with a dot that is filled when the feature is on. A row that is
- * too narrow wraps whole items to the next line instead of splitting a label. */
+ * toggle chips beside them in a wide box and on their own row in a narrow one (see the container queries at the
+ * end), each with a dot that is filled when the feature is on. A row that is too narrow wraps whole items to the
+ * next line instead of splitting a label. */
 
 /* shown only when the app has something to put in them (the markup uses [hidden]) */
 .composer-meta,
@@ -17,7 +18,9 @@
 html[data-layout='calm'] #ptyComposer .composer-row {
   display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; row-gap: 8px;
 }
-html[data-layout='calm'] #ptyComposer .composer-row > * { white-space: nowrap; flex: none; }
+html[data-layout='calm'] #ptyComposer .composer-row > :not(.grow) { white-space: nowrap; flex: none; }
+/* the spacer pushes Send to the right even when there is no model pill */
+html[data-layout='calm'] #ptyComposer .composer-row > .grow { flex: 1 1 0; min-width: 0; }
 
 /* the small helper chips (Ctrl+C, Esc, History, Prompts, microphone) live in the + menu instead */
 html[data-layout='calm'] #ptyComposer .composer-row > .chip { display: none; }

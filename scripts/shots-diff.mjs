@@ -8,14 +8,17 @@ import { chromium } from 'playwright';
 const [a, b, outDir] = process.argv.slice(2);
 if (!a || !b) throw new Error('usage: node scripts/shots-diff.mjs <before> <after> [diff-out]');
 if (outDir) fs.mkdirSync(outDir, { recursive: true });
-const names = fs.readdirSync(b).filter((f) => f.endsWith('.png')).sort();
+const list = (d) => fs.readdirSync(d).filter((f) => f.endsWith('.png'));
+const names = [...new Set([...list(a), ...list(b)])].sort();
 const browser = await chromium.launch(process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME } : {});
 const page = await browser.newPage();
 const b64 = (p) => `data:image/png;base64,${fs.readFileSync(p).toString('base64')}`;
 let changed = 0;
 for (const n of names) {
   const pa = path.join(a, n);
-  if (!fs.existsSync(pa)) { console.log(`${n}: new`); continue; }
+  const pb = path.join(b, n);
+  if (!fs.existsSync(pa)) { console.log(`${n}: new`); changed++; continue; }
+  if (!fs.existsSync(pb)) { console.log(`${n}: removed`); changed++; continue; }
   const r = await page.evaluate(async ([x, y]) => {
     const load = (s) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.src = s; });
     const [ia, ib] = await Promise.all([load(x), load(y)]);
@@ -30,7 +33,7 @@ for (const n of names) {
     }
     const c = document.createElement('canvas'); c.width = da.width; c.height = da.height; c.getContext('2d').putImageData(out, 0, 0);
     return { pct: (100 * diff) / (da.width * da.height), png: c.toDataURL('image/png') };
-  }, [b64(pa), b64(path.join(b, n))]);
+  }, [b64(pa), b64(pb)]);
   if (r.size) { console.log(`${n}: size changed`); changed++; continue; }
   if (r.pct > 0.01) {
     changed++;
