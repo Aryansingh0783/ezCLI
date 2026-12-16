@@ -42,7 +42,6 @@
 
 
 /* the session header keeps the agent visible, quietly, next to the title */
-html[data-layout='calm'] .session-head > .head-agent:not([hidden]) { opacity: 1; color: var(--ink-faint, var(--faint)); font-weight: 500; }
 
 /* ===================== menus ===================== */
 html[data-layout='calm'] .menu {

@@ -181,7 +181,7 @@
  * Small controls refract the aurora through #liquid-lens. Browsers without
  * SVG backdrop filters keep the plain blur from the line before. */
 
-:root[data-style='glass'] :is(.pill-pick, .tab.active, .space, .head-chip, .chip, .btn:not(.primary):not(.danger):not(.quiet)) {
+:root[data-style='glass'] :is(.pill-pick, .tab.active, .space, .chip, .btn:not(.primary):not(.danger):not(.quiet)) {
   background: var(--glass);
   backdrop-filter: blur(10px) saturate(170%);
   backdrop-filter: url(#liquid-lens) blur(6px) saturate(180%);

@@ -105,7 +105,6 @@ html[data-layout='calm'] .session-head:hover > :not(.agent-status):not(.head-tit
 html[data-layout='calm'] .session-head:focus-within > :not(.agent-status):not(.head-title):not(.grow):not(.head-chip) { opacity: 1; }
 /* The agent, model and PC-control chips say what this session is and what it may do, so they are never dimmed; the
  * actions (Restart, Stop, Open) appear on hover. */
-html[data-layout='calm'] .session-head > .head-chip { opacity: 1; }
 
 /* composer helpers (Ctrl+C, Esc, History, Prompts) are there, but not shouting. The toggle chips (Web, PC control,
  * Thinking, Knowledge) are state you need to read at a glance, so they stay at full strength. */
@@ -278,7 +277,7 @@ html[data-layout='calm'] .home .pill-group { gap: 4px; }
 /* ===================== buttons, Claude-desktop style =====================
  * Flat and borderless; a soft wash on hover; 8px corners; one solid accent for the
  * primary action. Selectors in the composer footer are plain text with a caret. */
-html[data-layout='calm'] :is(.btn, .chip, .head-chip, .dash-icon-btn, .project-trigger, .btn.open-in-primary, .open-in-menu-trigger) {
+html[data-layout='calm'] :is(.btn, .chip, .dash-icon-btn, .project-trigger, .btn.open-in-primary, .open-in-menu-trigger) {
   border-color: transparent;
   border-radius: 8px;
   background: transparent;
@@ -287,17 +286,17 @@ html[data-layout='calm'] :is(.btn, .chip, .head-chip, .dash-icon-btn, .project-t
   font-weight: 500;
   transition: background-color 0.12s ease, color 0.12s ease;
 }
-html[data-layout='calm'] :is(.btn, .chip, .head-chip, .dash-icon-btn, .project-trigger, .open-in-menu-trigger):hover:not(:disabled) {
+html[data-layout='calm'] :is(.btn, .chip, .dash-icon-btn, .project-trigger, .open-in-menu-trigger):hover:not(:disabled) {
   background: color-mix(in srgb, var(--ink, #1f1d19) 7%, transparent);
   color: var(--ink, var(--text));
 }
-html[data-layout='calm'] :is(.btn, .chip, .head-chip, .pill-pick, .send-btn, .plus-btn):active:not(:disabled) { background: color-mix(in srgb, var(--ink, #1f1d19) 12%, transparent); }
+html[data-layout='calm'] :is(.btn, .chip, .pill-pick, .send-btn, .plus-btn):active:not(:disabled) { background: color-mix(in srgb, var(--ink, #1f1d19) 12%, transparent); }
 html[data-layout='calm'] .open-in { border: 0; background: transparent; box-shadow: none; }
 html[data-layout='calm'] .btn.primary {
   background: var(--brand); color: var(--brand-ink, #fff); border-color: transparent; font-weight: 550;
 }
 html[data-layout='calm'] .btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--brand) 88%, #000); color: var(--brand-ink, #fff); }
-html[data-layout='calm'] :is(.btn, .chip, .head-chip, .pill-pick, .send-btn, .plus-btn, .rail-btn, .dash-icon-btn):focus-visible {
+html[data-layout='calm'] :is(.btn, .chip, .pill-pick, .send-btn, .plus-btn, .rail-btn, .dash-icon-btn):focus-visible {
   outline: 2px solid color-mix(in srgb, var(--brand) 55%, transparent); outline-offset: 1px;
 }
 html[data-layout='calm'] .dash-icon-btn { width: 34px; height: 34px; box-shadow: none; }
@@ -348,10 +347,10 @@ html[data-layout='calm'] .home .dash-hero { width: 100%; box-sizing: border-box;
 }
 
 /* chips and header buttons are flat in the calm layout; the base styles add borders back at higher specificity */
-:root:root[data-layout='calm'] :is(.chip, .head-chip, .head-branch, .btn:not(.primary), .open-in, .open-in-primary, .open-in-menu-trigger) {
+:root:root[data-layout='calm'] :is(.chip, .head-branch, .btn:not(.primary), .open-in, .open-in-primary, .open-in-menu-trigger) {
   border-color: transparent !important; background-color: transparent; box-shadow: none !important;
 }
-:root:root[data-layout='calm'] :is(.chip, .head-chip, .btn:not(.primary), .open-in-primary, .open-in-menu-trigger):hover:not(:disabled) {
+:root:root[data-layout='calm'] :is(.chip, .btn:not(.primary), .open-in-primary, .open-in-menu-trigger):hover:not(:disabled) {
   background-color: color-mix(in srgb, var(--ink, #1f1d19) 7%, transparent);
 }
 

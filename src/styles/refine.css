@@ -202,40 +202,6 @@
   font-size: 14px;
   font-weight: 650;
 }
-/* The chips are the session's settings; their tooltips say what each one is,
-   so they no longer carry a repeated "Backend / Model / PC" prefix. */
-.head-chip::before,
-.head-agent::before,
-.head-control::before,
-.head-connectors::before {
-  display: none;
-}
-:root:root .head-chip {
-  height: 28px;
-  padding: 0 10px;
-  border-color: transparent;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--text) 7%, transparent);
-  color: var(--muted);
-  font-size: var(--step-small);
-  font-weight: 500;
-}
-:root:root .head-chip:hover {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--text) 14%, transparent);
-  color: var(--text);
-}
-:root:root .head-control.granted,
-:root:root .head-connectors.granted {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--brand) 16%, transparent);
-  color: var(--brand);
-}
-:root:root .head-branch {
-  border-color: transparent;
-  background: transparent;
-  color: var(--faint);
-}
 
 :root:root .chip {
   border-color: transparent;

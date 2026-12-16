@@ -11,6 +11,7 @@ import './styles/chat.css';
 import './styles/brand.css';
 import './styles/claude.css';
 import './styles/composer.css';
+import './styles/session-head.css';
 import './styles/models.css';
 import './styles/knowledge.css';
 import './styles/later.css';

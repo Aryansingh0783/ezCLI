@@ -195,14 +195,6 @@
 :root:root .session-head {
   padding: 0 14px 0 18px;
 }
-:root[data-theme='light']:root .head-chip {
-  background: #eef1f9;
-  color: var(--ink-soft);
-}
-:root[data-theme='light']:root .head-chip:hover {
-  background: #e4e9f5;
-  color: var(--ink);
-}
 
 :root:root .statusbar {
   background: var(--page);
@@ -1041,11 +1033,6 @@
 
 /* Container-type removes a tab's intrinsic width, so give it one: otherwise a lone tab collapses to its minimum. */
 .tab { width: 220px; }
-
-/* Header chips never wrap onto two lines; the row shrinks the title instead. */
-.head-chip { white-space: nowrap; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-/* The on/off toggles are short and carry state: they keep their full label, so the long agent and model names are what shrink. */
-.head-control, .head-connectors { flex: none; }
 .session-head .head-title { flex: 0 1 auto; min-width: 140px; }
 
 /* The search box draws its own focus ring; the input inside must not add a second one. */
