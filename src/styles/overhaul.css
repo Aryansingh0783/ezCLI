@@ -1,0 +1,91 @@
+/* The visual layer that sits on top of every theme: one set of surfaces, radii and spacing for
+ * dialogs, settings, home and the sidebar. Loaded last; colours come from the theme tokens. */
+:root {
+  --o-radius: 16px;
+  --o-radius-sm: 10px;
+  --o-line: color-mix(in srgb, var(--text) 10%, transparent);
+  --o-wash: color-mix(in srgb, var(--text) 5%, transparent);
+  --o-wash-strong: color-mix(in srgb, var(--text) 9%, transparent);
+}
+
+/* ------------------------------------------------------------ dialogs */
+:root:root dialog.sheet {
+  border: 1px solid var(--o-line);
+  border-radius: 20px;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 38%), 0 2px 0 color-mix(in srgb, var(--text) 6%, transparent) inset;
+}
+:root:root dialog.sheet::backdrop { backdrop-filter: blur(10px) saturate(120%); background: rgb(8 8 12 / 46%); }
+:root:root dialog.sheet h2 {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  padding-bottom: 14px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--o-line);
+}
+:root:root .sheet .note { line-height: 1.55; }
+
+/* ----------------------------------------------------------- settings */
+:root:root #settingsSheet .settings-section {
+  margin: 0 0 14px;
+  padding: 20px 22px;
+  border: 1px solid var(--o-line);
+  border-radius: var(--o-radius);
+  background: var(--o-wash);
+}
+:root:root #settingsSheet .settings-section + .settings-section { border-top: 1px solid var(--o-line); }
+:root:root #settingsSheet .settings-section > h3 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  letter-spacing: -0.015em;
+}
+:root:root #settingsSheet .settings-nav button {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+:root:root #settingsSheet .settings-nav button:is(.on, .active, [aria-selected='true']) {
+  background: color-mix(in srgb, var(--brand) 16%, transparent);
+  color: var(--text);
+  box-shadow: inset 3px 0 0 var(--brand);
+}
+:root:root .theme-preset-grid > * { border-radius: 12px; min-height: 40px; }
+
+/* ------------------------------------------------------- models sheet */
+:root:root .models-sheet .mcard, :root:root .models-sheet .mrow, :root:root .models-sheet .mbox,
+:root:root .models-sheet > * > .card {
+  border-radius: var(--o-radius-sm);
+}
+:root:root .models-sheet h3 { font-size: 17px; letter-spacing: -0.01em; }
+
+/* --------------------------------------------------------------- home */
+:root:root .home-inner .dash-head h1, :root:root .home-inner h1 {
+  font-size: clamp(34px, 4vw, 48px);
+  letter-spacing: -0.03em;
+}
+:root:root .home-inner .composer, :root:root .home-inner .composer-box {
+  border-radius: 22px;
+  box-shadow: 0 10px 40px color-mix(in srgb, var(--brand) 14%, transparent), 0 1px 0 var(--o-line);
+}
+:root:root .starter, :root:root .starter-chip, :root:root .home-inner .chip-row > button {
+  border-radius: 999px;
+  padding: 8px 16px;
+}
+:root:root .dash-section-head h2 { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+/* ------------------------------------------------------------ sidebar */
+:root:root .rail-session, :root:root .space { border-radius: 12px; }
+:root:root .space.active { box-shadow: inset 3px 0 0 var(--brand); }
+:root:root .rail-btn { border-radius: 10px; }
+
+/* home: the message box is the page */
+:root:root:root:root:root:root .home .dash-hero .composer-box {
+  border-radius: 24px;
+  border-color: color-mix(in srgb, var(--brand) 38%, var(--o-line)) !important;
+  box-shadow: 0 16px 56px color-mix(in srgb, var(--brand) 18%, transparent), 0 0 0 4px color-mix(in srgb, var(--brand) 7%, transparent) !important;
+}
+:root:root:root:root:root:root .home .dash-hero .composer-box:focus-within {
+  border-color: var(--brand) !important;
+  box-shadow: 0 16px 56px color-mix(in srgb, var(--brand) 26%, transparent), 0 0 0 4px color-mix(in srgb, var(--brand) 16%, transparent) !important;
+}
+:root:root .dash-titles h1 { font-size: clamp(36px, 4.2vw, 52px); letter-spacing: -0.035em; }
