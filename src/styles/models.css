@@ -66,6 +66,9 @@
 .mfit.good { color: var(--ok, #2f8a4d); }
 .mfit.ok { color: var(--warn, #a77a10); }
 .mfit.bad { color: var(--danger, #c23a2f); }
+:root[data-theme='light'] .mfit.good { color: color-mix(in srgb, var(--ok, #2f8a4d) 80%, #000); }
+:root[data-theme='light'] .mfit.ok { color: color-mix(in srgb, var(--warn, #a77a10) 80%, #000); }
+:root[data-theme='light'] .mfit.bad { color: color-mix(in srgb, var(--danger, #c23a2f) 85%, #000); }
 
 /* downloads */
 .mprog { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }

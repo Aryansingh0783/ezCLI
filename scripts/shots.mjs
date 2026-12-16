@@ -13,6 +13,8 @@ import { agents, mockScript, serve } from './ui-smoke.mjs';
 const out = process.argv[2];
 if (!out) throw new Error('usage: node scripts/shots.mjs <out-dir> [palette,...]');
 fs.mkdirSync(out, { recursive: true });
+// pictures left by an earlier run would be mistaken for this run's when two folders are compared
+for (const f of fs.readdirSync(out)) if (f.endsWith('.png')) fs.rmSync(path.join(out, f));
 const PALETTES = (process.argv[3] || 'claude,claude-dark,midnight,daylight').split(',');
 const DARK = new Set(['midnight', 'nebula', 'ocean', 'claude-dark']);
 const SIZES = [[1440, 900], [980, 700]];
@@ -20,17 +22,24 @@ const LOCAL_MODEL = 'M:\\AI\\models\\Qwen3.8-27B-Uncensored-Q4_K_M.gguf';
 
 /** Opens a screen by its sidebar button and insists that its dialog really opened, so a broken button fails the run
  *  instead of the next picture (or the next scan) quietly showing whatever was on screen before. */
-async function openScreen(page, btn) {
+async function openScreen(page, btn, dialog) {
   const el = await page.$('#' + btn);
   if (!el) throw new Error(`#${btn} is not on the page`);
   await el.click({ timeout: 3000 });
   try {
-    await page.waitForSelector('dialog[open]', { timeout: 3000 });
+    await page.waitForSelector(`${dialog}[open]`, { timeout: 3000 });
   } catch {
-    throw new Error(`#${btn} was clicked but no dialog opened`);
+    throw new Error(`#${btn} was clicked but ${dialog} did not open`);
   }
   await page.waitForTimeout(350);
 }
+/** Each screen: the sidebar button, the picture name, and the dialog that button must open. */
+const SCREENS = [
+  ['modelsBtn', 'models', 'dialog.models-sheet'],
+  ['settingsBtn', 'settings', '#settingsSheet'],
+  ['createBtn', 'create', '#createSheet'],
+  ['helpBtn', 'keys', '#helpSheet']
+];
 
 const srv = await serve();
 const url = `http://127.0.0.1:${srv.address().port}/`;
@@ -57,9 +66,16 @@ for (const palette of PALETTES) {
 
     let page = await fresh(palette, w, h);
     await shot(page, 'home');
-    for (const [btn, name] of [['modelsBtn', 'models'], ['settingsBtn', 'settings'], ['createBtn', 'create']]) {
-      await openScreen(page, btn);
+    for (const [btn, name, dialog] of SCREENS) {
+      await openScreen(page, btn, dialog);
       await shot(page, name);
+      if (name === 'models') {
+        for (const tab of ['mine', 'lmstudio']) {
+          await page.click(`[data-tab="${tab}"]`);
+          await page.waitForTimeout(250);
+          await shot(page, `models-${tab}`);
+        }
+      }
       await page.keyboard.press('Escape');
       await page.waitForTimeout(150);
     }

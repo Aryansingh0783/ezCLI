@@ -1,4 +1,4 @@
-import { $, ICONS, IS_MAIN_WINDOW, T, TERM_FONTS, TERM_THEMES, __set_applyTheme, __set_quitting, __set_selectSpace, active, addSpace, agent, applyTermPrefs, applyTheme, freshModeId, hooks, invoke, listen, pick, prefs, remeasureTerminals, renderHome, resolvedTheme, savePrefs, selectSpace, setGpu, state, svg, syncGpu, toast } from '../app';
+import { $, ICONS, IS_MAIN_WINDOW, SCROLLBACK_CHOICES, T, TERM_FONTS, TERM_THEMES, __set_applyTheme, __set_quitting, __set_selectSpace, active, addSpace, agent, applyTermPrefs, applyTheme, freshModeId, hooks, invoke, listen, pick, prefs, remeasureTerminals, renderHome, resolvedTheme, savePrefs, scrollbackLines, selectSpace, setGpu, state, svg, syncGpu, toast } from '../app';
 import { late } from '../late';
 import { registerCommand } from './palette';
 /* Desktop integration and small preferences:
@@ -242,6 +242,7 @@ hooks.boot.push(() => {
         b.setAttribute('aria-checked', String(on));
       });
       $('termBlink').checked = prefs.termBlink !== false;
+      $('termScrollback').value = String(scrollbackLines());
       $('termGpu').checked = prefs.gpu === true;
       $('termLook').value = prefs.termLook || (prefs.termGlass === false ? 'solid' : 'clear');
       $('termLook').disabled = prefs.gpu === true;
@@ -262,6 +263,8 @@ hooks.boot.push(() => {
       if (b) change('termCursor', b.dataset.termCursor);
     });
     $('termBlink').addEventListener('change', (e) => change('termBlink', e.target.checked));
+    $('termScrollback').innerHTML = SCROLLBACK_CHOICES.map((n) => `<option value="${n}">${n.toLocaleString('en-US')} lines</option>`).join('');
+    $('termScrollback').addEventListener('change', (e) => change('termScrollback', Number(e.target.value)));
     $('termLook').addEventListener('change', (e) => {
       change('termLook', e.target.value);
       applyTheme();

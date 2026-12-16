@@ -288,7 +288,8 @@ html[data-layout='calm'] #ptyComposer, html[data-layout='calm'] #homeComposer { 
  * (a small window, or the explorer docked beside it) so the actions never run under the explorer */
 html[data-layout='calm'] .session-head { container: shead / inline-size; }
 @container shead (max-width: 760px) {
-  .session-head > .head-chip, .session-head > .head-branch, .session-head > .head-agent { display: none !important; }
+  /* the descriptive chips give way first; the PC-control and connector toggles say what the session may do, so they stay */
+  .session-head > .head-chip:not(.head-control):not(.head-connectors), .session-head > .head-branch, .session-head > .head-agent { display: none !important; }
 }
 @container shead (max-width: 520px) {
   .session-head #actExport, .session-head .open-in-primary { display: none !important; }
