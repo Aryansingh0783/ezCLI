@@ -1,91 +1,152 @@
-/* The visual layer that sits on top of every theme: one set of surfaces, radii and spacing for
- * dialogs, settings, home and the sidebar. Loaded last; colours come from the theme tokens. */
+/* ezCLI "Studio" design language. A full redesign layered over every theme, loaded last.
+ * Rules: flat hairline surfaces instead of floating cards, 8/12px radii, bold sans headings,
+ * mono micro-labels, the accent colour used as a thin rule, dialogs as right-hand drawers.
+ * Colours always come from the theme tokens, so all ten palettes keep working. */
 :root {
-  --o-radius: 16px;
-  --o-radius-sm: 10px;
-  --o-line: color-mix(in srgb, var(--text) 10%, transparent);
-  --o-wash: color-mix(in srgb, var(--text) 5%, transparent);
-  --o-wash-strong: color-mix(in srgb, var(--text) 9%, transparent);
+  --o-line: color-mix(in srgb, var(--text) 11%, transparent);
+  --o-line-strong: color-mix(in srgb, var(--text) 20%, transparent);
+  --o-wash: color-mix(in srgb, var(--text) 4.5%, transparent);
+  --o-wash-2: color-mix(in srgb, var(--text) 8%, transparent);
+  --o-r: 8px;
+  --o-r-lg: 12px;
+  --o-label: 600 11px/1 var(--font-mono);
+}
+/* every rule below is prefixed with this to beat the older layered themes */
+/* ------------------------------------------------------------------ shell */
+:root:root:root .app { background: var(--bg); }
+:root:root:root .tabbar { border-bottom: 1px solid var(--o-line); box-shadow: none; }
+:root:root:root .app-body { gap: 0; padding: 0; }
+:root:root:root .rail {
+  margin: 0; border: 0; border-right: 1px solid var(--o-line); border-radius: 0;
+  box-shadow: none; background: color-mix(in srgb, var(--bg) 92%, var(--text));
+}
+:root:root:root .main {
+  margin: 0; border: 0; border-radius: 0; box-shadow: none; background: var(--bg);
+}
+:root:root:root .statusbar, :root:root:root #statusbar {
+  border-top: 1px solid var(--o-line); font: 500 11px/1 var(--font-mono); letter-spacing: 0.02em;
 }
 
-/* ------------------------------------------------------------ dialogs */
-:root:root dialog.sheet {
-  border: 1px solid var(--o-line);
-  border-radius: 20px;
-  box-shadow: 0 30px 80px rgb(0 0 0 / 38%), 0 2px 0 color-mix(in srgb, var(--text) 6%, transparent) inset;
+/* ---------------------------------------------------------------- sidebar */
+:root:root:root .rail .rail-btn, :root:root:root .rail .space, :root:root:root .rail-session {
+  border-radius: var(--o-r); border: 0; box-shadow: none;
 }
-:root:root dialog.sheet::backdrop { backdrop-filter: blur(10px) saturate(120%); background: rgb(8 8 12 / 46%); }
-:root:root dialog.sheet h2 {
-  font-size: 22px;
-  letter-spacing: -0.02em;
-  padding-bottom: 14px;
-  margin-bottom: 4px;
-  border-bottom: 1px solid var(--o-line);
+:root:root:root .rail .space.active, :root:root:root .rail-session.active {
+  background: var(--o-wash-2); box-shadow: inset 2px 0 0 var(--brand); border-radius: 0 var(--o-r) var(--o-r) 0;
 }
-:root:root .sheet .note { line-height: 1.55; }
+:root:root:root .rail-sessions-head, :root:root:root .rail .rail-label-head {
+  font: var(--o-label); letter-spacing: 0.1em; text-transform: uppercase;
+}
+:root:root:root .rail-add {
+  border: 1px solid var(--o-line-strong); background: transparent; border-radius: var(--o-r);
+}
 
-/* ----------------------------------------------------------- settings */
-:root:root #settingsSheet .settings-section {
-  margin: 0 0 14px;
-  padding: 20px 22px;
-  border: 1px solid var(--o-line);
-  border-radius: var(--o-radius);
-  background: var(--o-wash);
+/* ----------------------------------------------------------------- header */
+:root:root:root .session-head { border-bottom: 1px solid var(--o-line); background: var(--bg); }
+:root:root:root .head-title { font-weight: 650; letter-spacing: -0.015em; }
+:root:root:root .head-chip, :root:root:root .head-branch {
+  border-radius: var(--o-r); height: 26px; border: 1px solid var(--o-line);
+  background: transparent; font: 500 11.5px/1 var(--font-mono); letter-spacing: 0;
 }
-:root:root #settingsSheet .settings-section + .settings-section { border-top: 1px solid var(--o-line); }
-:root:root #settingsSheet .settings-section > h3 {
-  margin: 0 0 12px;
-  font-size: 18px;
-  letter-spacing: -0.015em;
+:root:root:root .head-chip:hover:not(:disabled) { background: var(--o-wash-2); border-color: var(--o-line-strong); }
+:root:root:root .head-control.granted, :root:root:root .head-connectors.granted {
+  background: color-mix(in srgb, var(--brand) 14%, transparent); border-color: color-mix(in srgb, var(--brand) 55%, transparent);
 }
-:root:root #settingsSheet .settings-nav button {
-  height: 40px;
-  padding: 0 14px;
-  border-radius: 12px;
-  font-weight: 500;
-}
-:root:root #settingsSheet .settings-nav button:is(.on, .active, [aria-selected='true']) {
-  background: color-mix(in srgb, var(--brand) 16%, transparent);
-  color: var(--text);
-  box-shadow: inset 3px 0 0 var(--brand);
-}
-:root:root .theme-preset-grid > * { border-radius: 12px; min-height: 40px; }
 
-/* ------------------------------------------------------- models sheet */
-:root:root .models-sheet .mcard, :root:root .models-sheet .mrow, :root:root .models-sheet .mbox,
-:root:root .models-sheet > * > .card {
-  border-radius: var(--o-radius-sm);
+/* ------------------------------------------------------------------- home */
+:root:root:root .home-inner { max-width: 980px; margin: 0 auto; padding: 56px 32px 40px; text-align: left; }
+:root:root:root .dash-head { align-items: flex-start; border-bottom: 1px solid var(--o-line); padding-bottom: 22px; margin-bottom: 26px; }
+:root:root:root .dash-titles { text-align: left; }
+:root:root:root .dash-titles h1 {
+  font-family: var(--font-sans) !important; font-weight: 750 !important; font-size: clamp(34px, 4vw, 50px) !important;
+  letter-spacing: -0.04em; line-height: 1.04; justify-content: flex-start;
 }
-:root:root .models-sheet h3 { font-size: 17px; letter-spacing: -0.01em; }
+:root:root:root .dash-sub { font: 500 12.5px/1.4 var(--font-mono); color: var(--muted); letter-spacing: 0.01em; }
+:root:root:root .dash-section-head h2, :root:root:root .dash-promo-body h2 {
+  font: var(--o-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+}
+:root:root:root .dash-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; max-width: 820px; }
+:root:root:root .dash-col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+:root:root:root .home .dash-cell, :root:root:root .dash-cell {
+  background: transparent; border: 0; box-shadow: none; padding: 0; border-radius: 0;
+}
+:root:root:root .home .dash-hero .composer-box {
+  border-radius: var(--o-r-lg); background: var(--card, var(--surface));
+  border: 1px solid var(--o-line-strong) !important; border-top: 2px solid var(--brand) !important;
+  box-shadow: none !important;
+}
+:root:root:root .home .dash-hero .composer-box:focus-within {
+  border-color: var(--o-line-strong) !important; border-top-color: var(--brand) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 20%, transparent) !important;
+}
+:root:root:root .pill-pick { border-radius: var(--o-r); }
+:root:root:root .pill-cap { font: var(--o-label); letter-spacing: 0.08em; text-transform: uppercase; }
+:root:root:root .starter, :root:root:root .suggested-prompts button {
+  border-radius: var(--o-r); border: 1px solid var(--o-line); background: transparent; padding: 10px 14px; text-align: left;
+}
+:root:root:root .starter:hover, :root:root:root .suggested-prompts button:hover { background: var(--o-wash-2); border-color: var(--o-line-strong); }
+:root:root:root .dash-promo { border-top: 1px solid var(--o-line); padding-top: 18px; }
+@media (max-width: 900px) { :root:root:root .dash-grid { grid-template-columns: 1fr; } :root:root:root .home-inner { padding: 28px 18px; } }
 
-/* --------------------------------------------------------------- home */
-:root:root .home-inner .dash-head h1, :root:root .home-inner h1 {
-  font-size: clamp(34px, 4vw, 48px);
-  letter-spacing: -0.03em;
+/* ------------------------------------------------------------------- chat */
+:root:root:root .chat-col { max-width: 800px; line-height: 1.62; }
+:root:root:root .cm-user {
+  border: 1px solid var(--o-line); border-left: 2px solid var(--brand); border-radius: 0 var(--o-r) var(--o-r) 0;
+  background: var(--o-wash); padding: 12px 16px;
 }
-:root:root .home-inner .composer, :root:root .home-inner .composer-box {
-  border-radius: 22px;
-  box-shadow: 0 10px 40px color-mix(in srgb, var(--brand) 14%, transparent), 0 1px 0 var(--o-line);
+:root:root:root .cm-tools, :root:root:root .cm-think, :root:root:root .cm-warn {
+  border: 1px solid var(--o-line); border-radius: var(--o-r); background: transparent; font-family: var(--font-mono); font-size: 12.5px;
 }
-:root:root .starter, :root:root .starter-chip, :root:root .home-inner .chip-row > button {
-  border-radius: 999px;
-  padding: 8px 16px;
-}
-:root:root .dash-section-head h2 { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+:root:root:root .cm pre, :root:root:root .cm-body pre { border: 1px solid var(--o-line); border-radius: var(--o-r); }
 
-/* ------------------------------------------------------------ sidebar */
-:root:root .rail-session, :root:root .space { border-radius: 12px; }
-:root:root .space.active { box-shadow: inset 3px 0 0 var(--brand); }
-:root:root .rail-btn { border-radius: 10px; }
+/* --------------------------------------------------------------- composer */
+:root:root:root .composer-box, :root:root:root .composer {
+  border-radius: var(--o-r-lg);
+}
 
-/* home: the message box is the page */
-:root:root:root:root:root:root .home .dash-hero .composer-box {
-  border-radius: 24px;
-  border-color: color-mix(in srgb, var(--brand) 38%, var(--o-line)) !important;
-  box-shadow: 0 16px 56px color-mix(in srgb, var(--brand) 18%, transparent), 0 0 0 4px color-mix(in srgb, var(--brand) 7%, transparent) !important;
+/* ------------------------------------------------- dialogs as side drawers */
+:root:root:root dialog.sheet {
+  position: fixed; inset: 0 0 0 auto; margin: 0 0 0 auto; height: 100dvh !important; max-height: 100dvh !important;
+  width: min(880px, 100vw); max-width: 100vw; border: 0; border-left: 1px solid var(--o-line-strong);
+  border-radius: 0; box-shadow: -24px 0 64px rgb(0 0 0 / 34%); padding: 28px 32px;
 }
-:root:root:root:root:root:root .home .dash-hero .composer-box:focus-within {
-  border-color: var(--brand) !important;
-  box-shadow: 0 16px 56px color-mix(in srgb, var(--brand) 26%, transparent), 0 0 0 4px color-mix(in srgb, var(--brand) 16%, transparent) !important;
+:root:root:root dialog.sheet:is(#confirmSheet, #onboardingSheet) {
+  inset: 0; margin: auto; height: auto !important; max-height: 86dvh !important; width: min(520px, 92vw); border: 1px solid var(--o-line-strong); border-radius: var(--o-r-lg);
 }
-:root:root .dash-titles h1 { font-size: clamp(36px, 4.2vw, 52px); letter-spacing: -0.035em; }
+:root:root:root dialog.sheet[open] { animation: o-drawer 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+:root:root:root dialog.sheet:is(#confirmSheet, #onboardingSheet)[open] { animation: none; }
+@keyframes o-drawer { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }
+:root:root:root dialog.sheet::backdrop { background: rgb(6 6 10 / 52%); backdrop-filter: blur(3px); }
+:root:root:root dialog.sheet h2 {
+  font-size: 24px; font-weight: 750; letter-spacing: -0.03em; font-family: var(--font-sans);
+  padding-bottom: 16px; margin-bottom: 8px; border-bottom: 1px solid var(--o-line);
+}
+:root:root:root .sheet h3 { font-family: var(--font-sans); font-weight: 650; letter-spacing: -0.015em; }
+
+/* ---------------------------------------------------------------- settings */
+:root:root:root #settingsSheet .settings-section {
+  margin: 0 0 22px; padding: 0 0 22px; border: 0; border-bottom: 1px solid var(--o-line); border-radius: 0; background: transparent;
+}
+:root:root:root #settingsSheet .settings-section > h3 { font: var(--o-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+:root:root:root #settingsSheet .settings-nav button { height: 36px; border-radius: var(--o-r); font-weight: 550; }
+:root:root:root #settingsSheet .settings-nav button:is(.on, .active, [aria-selected='true']) {
+  background: var(--o-wash-2); box-shadow: inset 2px 0 0 var(--brand); color: var(--text);
+}
+:root:root:root .theme-preset-grid > * { border-radius: var(--o-r); }
+
+/* ------------------------------------------------------------------ models */
+:root:root:root .models-sheet.sheet { max-height: 100dvh; height: 100dvh; }
+:root:root:root .models-sheet .mtabs button, :root:root:root .models-sheet [role='tab'] { font: 600 12px/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* ------------------------------------------------------------- controls */
+:root:root:root .btn { border-radius: var(--o-r); font-weight: 600; }
+:root:root:root .btn.primary { border-radius: var(--o-r); box-shadow: none; }
+:root:root:root input[type='text'], :root:root:root input[type='search'], :root:root:root select, :root:root:root textarea { border-radius: var(--o-r); }
+:root:root:root .menu { border-radius: var(--o-r-lg); border: 1px solid var(--o-line-strong); box-shadow: 0 16px 48px rgb(0 0 0 / 30%); }
+
+/* left-aligned home: the older calm layout centred it */
+:root:root:root[data-layout] .home .dash-titles { align-items: flex-start !important; text-align: left !important; }
+:root:root:root[data-layout] .home .dash-titles h1 { justify-content: flex-start !important; }
+:root:root:root[data-layout] .home :is(.starters, #starters, #suggested, .suggested-prompts) { justify-content: flex-start !important; }
+:root:root:root dialog.sheet h2 { font-family: var(--font-sans) !important; font-weight: 750 !important; }
+:root:root:root #settingsSheet .settings-section > h3, :root:root:root #settingsSheet h3 { font-family: var(--font-mono) !important; }
