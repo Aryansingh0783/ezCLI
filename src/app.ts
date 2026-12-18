@@ -433,6 +433,7 @@ export function snapshotParked() {
     .filter((s) => space(s.spaceId))
     .map((s) => ({
       id: s.id,
+      lastActive: s.lastOutputAt || s.startedAt,
       spaceId: s.spaceId,
       agentId: s.agentId,
       modelId: s.modelId,
@@ -1020,8 +1021,8 @@ function buildParked(sn) {
     title: shownTitle(sn.title, sn.modelId && a.requiresModelSelection ? modelLabel(a, sn.modelId) : a.label),
     status: 'parked',
     exitCode: sn.exitCode,
-    startedAt: Date.now(),
-    lastOutputAt: 0,
+    startedAt: sn.lastActive || Date.now(),
+    lastOutputAt: sn.lastActive || 0,
     working: false,
     unseen: false,
     command: '',

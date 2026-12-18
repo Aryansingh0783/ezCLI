@@ -182,8 +182,15 @@ const railRefreshAll = () => {
   let changed = false;
   for (const s of state.sessions) if (railChanged(s)) changed = true;
   if (railSeen.size > state.sessions.length) for (const id of railSeen.keys()) if (!state.sessions.some((s) => s.id === id)) railSeen.delete(id);
+  // ages ("5m", "2h") move on their own: redraw when any row's text would change
+  const ages = state.sessions.map((s) => relTime(s.lastOutputAt || s.startedAt)).join('|');
+  if (ages !== railAges) {
+    railAges = ages;
+    changed = true;
+  }
   if (changed) RailSessions.render();
 };
+let railAges = '';
 hooks.output.push(railRefreshOne);
 hooks.idle.push(railRefreshOne);
 hooks.boot.push(() => everyWhileVisible(railRefreshAll, 1000));
