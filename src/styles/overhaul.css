@@ -209,3 +209,7 @@
 :root:root:root[data-layout] .home .composer-row.runconfig { gap: 6px 4px; }
 :root:root:root[data-layout] .home .home-starters { justify-content: flex-start; margin-top: 10px; }
 :root:root:root .mpreset.on { border-color: var(--brand) !important; color: var(--brand) !important; }
+/* long model names ellipsize inside the composer instead of overflowing; narrow composers wrap despite later.css's nowrap */
+:root:root:root[data-layout] .home .composer-row.runconfig { flex-wrap: wrap !important; }
+:root:root:root[data-layout] .home .pill-pick { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+:root:root:root[data-layout] .home .pill-pick .pill-val { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
