@@ -898,7 +898,7 @@ function renderComposerStatus(s) {
   const a = agent(s.agentId);
   const model = a ? modelLabel(a, s.modelId) : '';
   const stateLabel =
-    s.status === 'starting' ? 'Starting' : s.status === 'running' ? (s.working ? 'Working' : 'Ready') : s.status === 'exited' ? 'Exited' : s.status === 'parked' ? 'Parked' : 'Stopped';
+    s.status === 'starting' ? 'Starting' : s.status === 'running' ? (s.working ? 'Working' : 'Ready') : s.status === 'exited' ? 'Exited' : s.status === 'error' ? 'Failed' : s.status === 'parked' ? 'Parked' : 'Stopped';
   st.textContent = [a ? a.label : '', model, stateLabel].filter(Boolean).join(' · ');
 }
 
