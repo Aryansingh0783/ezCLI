@@ -36,7 +36,9 @@ agent/model/PC-control chips are always visible (the calm layout used to dim the
 narrow-header PC chip; contrast scanner covers dialogs, `::before/::after` text and below-the-fold text;
 terminal palettes are contrast-tested (`core/term-themes.ts`); PC control now works on Linux/macOS
 (`src-tauri/src/pc_tools.rs`: grim/gnome-screenshot/spectacle/maim/scrot/screencapture + xdotool/ydotool/cliclick)
-with a Settings > PC control self-test (`pc_selftest`). Header chips have one stylesheet
+with a Settings > PC control self-test (`pc_selftest`). Caveat: on Wayland, ydotool absolute
+coordinates are best effort (its coordinate space varies by version/compositor and is not scaled); on macOS
+coordinate actions need a prior screenshot and Finder automation permission to find the Retina scale. Header chips have one stylesheet
 (`src/styles/session-head.css`, pill chips). `app.ts` is being split: menus + usage moved to
 `src/features/menus.ts` (re-exported from app.ts, so imports did not change).
 

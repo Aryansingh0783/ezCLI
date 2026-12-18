@@ -17,6 +17,10 @@ use std::time::{Duration, Instant};
 const TOOL_TIMEOUT: Duration = Duration::from_secs(15);
 /// A version/help probe must answer much faster than a real action.
 const PROBE_TIMEOUT: Duration = Duration::from_secs(3);
+/// After a tool exits, how long to wait for its output pipes to close.
+const DRAIN_GRACE: Duration = Duration::from_millis(500);
+/// Ends the timeout error; `perform` looks for it to warn that input may have been partly delivered.
+const STOPPED: &str = "and was stopped";
 /// The most wheel clicks one scroll action sends per axis.
 const MAX_SCROLL_CLICKS: u32 = 50;
 /// Pixel width of the last screenshot, used to find the macOS Retina factor (0 = none taken yet).
@@ -63,14 +67,17 @@ fn have(tool: &str) -> bool {
 /// cannot stall it.
 fn run_bounded(argv: &[String], timeout: Duration) -> Result<Output> {
     let mut child = Command::new(&argv[0]).args(&argv[1..]).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(|e| anyhow!("could not run {}: {e}", argv[0]))?;
-    fn drain(pipe: Option<impl Read + Send + 'static>) -> std::thread::JoinHandle<Vec<u8>> {
+    // The reader threads are never joined: a descendant that keeps the pipe open must not hold us past the deadline.
+    fn drain(pipe: Option<impl Read + Send + 'static>) -> std::sync::mpsc::Receiver<Vec<u8>> {
+        let (tx, rx) = std::sync::mpsc::channel();
         std::thread::spawn(move || {
             let mut buf = Vec::new();
             if let Some(mut p) = pipe {
                 let _ = p.read_to_end(&mut buf);
             }
-            buf
-        })
+            let _ = tx.send(buf);
+        });
+        rx
     }
     let (out, err) = (drain(child.stdout.take()), drain(child.stderr.take()));
     let deadline = Instant::now() + timeout;
@@ -81,11 +88,15 @@ fn run_bounded(argv: &[String], timeout: Duration) -> Result<Output> {
         if Instant::now() >= deadline {
             let _ = child.kill();
             let _ = child.wait();
-            bail!("{} did not finish within {} seconds and was stopped", argv[0], timeout.as_secs());
+            bail!("{} did not finish within {} seconds {STOPPED}", argv[0], timeout.as_secs());
         }
         std::thread::sleep(Duration::from_millis(20));
     };
-    Ok(Output { status, stdout: out.join().unwrap_or_default(), stderr: err.join().unwrap_or_default() })
+    let grace = Instant::now() + DRAIN_GRACE;
+    let left = |g: Instant| g.saturating_duration_since(Instant::now());
+    let stdout = out.recv_timeout(left(grace)).unwrap_or_default();
+    let stderr = err.recv_timeout(left(grace)).unwrap_or_default();
+    Ok(Output { status, stdout, stderr })
 }
 
 /// A fresh private directory (mode 0700 where the OS has modes) with an unpredictable name, created exclusively so an
@@ -472,10 +483,33 @@ pub fn parse_desktop_width(bounds: &str) -> Option<u32> {
     (n.len() == 4).then(|| (n[2] - n[0]).try_into().ok()).flatten()
 }
 
-fn mac_scale() -> f64 {
+/// The Retina factor for the screenshot the model last saw, or an error: guessing 1.0 would click in the wrong place.
+/// Coordinates the model gives are in the full-resolution screenshot's pixels (the "screen is WxH" size), which is
+/// what `LAST_SHOT_WIDTH` holds. The factor is cached per screenshot width.
+fn mac_scale() -> Result<f64> {
+    static CACHE: std::sync::Mutex<Option<(u32, f64)>> = std::sync::Mutex::new(None);
+    let shot = LAST_SHOT_WIDTH.load(Ordering::Relaxed);
+    if shot == 0 {
+        bail!("Take a screenshot first: the screen's scale is not known yet, so coordinates cannot be converted.");
+    }
+    if let Some((w, scale)) = *CACHE.lock().unwrap_or_else(|e| e.into_inner()) {
+        if w == shot {
+            return Ok(scale);
+        }
+    }
     let argv = s(&["osascript", "-e", "tell application \"Finder\" to get bounds of window of desktop"]);
-    let points = run_bounded(&argv, PROBE_TIMEOUT).ok().and_then(|o| parse_desktop_width(&String::from_utf8_lossy(&o.stdout)));
-    retina_scale(LAST_SHOT_WIDTH.load(Ordering::Relaxed), points.unwrap_or(0))
+    let points = run_bounded(&argv, PROBE_TIMEOUT).ok().filter(|o| o.status.success()).and_then(|o| parse_desktop_width(&String::from_utf8_lossy(&o.stdout)));
+    let Some(points) = points else {
+        bail!("Could not read the screen size in points (allow ezCLI to control Finder under System Settings > Privacy & Security > Automation), so coordinates cannot be converted.");
+    };
+    let scale = retina_scale(shot, points);
+    *CACHE.lock().unwrap_or_else(|e| e.into_inner()) = Some((shot, scale));
+    Ok(scale)
+}
+
+/// Does this action carry screen coordinates (and so need the scale)?
+fn uses_coordinates(action: &Action) -> bool {
+    matches!(action, Action::Move { .. } | Action::Click { x: Some(_), y: Some(_), .. } | Action::Scroll { x: Some(_), y: Some(_), .. })
 }
 
 /// A screenshot-pixel coordinate as an input point.
@@ -578,15 +612,38 @@ fn confirmation(action: &Action) -> String {
 pub fn perform(action: &Action) -> Result<String> {
     let session = session();
     let backend = choose_backend(session, &have)?;
-    let scale = if backend == Backend::Cliclick { mac_scale() } else { 1.0 };
-    for argv in plan(backend, action, scale)? {
-        let out = run_bounded(&argv, TOOL_TIMEOUT)?;
-        if !out.status.success() {
-            let why = String::from_utf8_lossy(&out.stderr);
-            bail!("{} failed: {}", argv[0], why.trim().lines().next().unwrap_or("no message"));
+    let scale = if backend == Backend::Cliclick && uses_coordinates(action) { mac_scale()? } else { 1.0 };
+    let steps = plan(backend, action, scale)?;
+    let mut failure: Option<anyhow::Error> = None;
+    for argv in &steps {
+        // after a failure only key-ups still run, so a held modifier is never left down
+        if failure.is_some() && !argv.get(1).is_some_and(|a| a.starts_with("ku:")) {
+            continue;
+        }
+        let result = run_bounded(argv, TOOL_TIMEOUT).map_err(|e| {
+            let msg = e.to_string();
+            if msg.ends_with(STOPPED) {
+                anyhow!("{msg}. The action may have been partly delivered, so check the screen before repeating it")
+            } else {
+                e
+            }
+        });
+        let result = result.and_then(|out| {
+            if out.status.success() {
+                Ok(())
+            } else {
+                let why = String::from_utf8_lossy(&out.stderr);
+                Err(anyhow!("{} failed: {}", argv[0], why.trim().lines().next().unwrap_or("no message")))
+            }
+        });
+        if let Err(e) = result {
+            failure.get_or_insert(e);
         }
     }
-    Ok(confirmation(action))
+    match failure {
+        Some(e) => Err(e),
+        None => Ok(confirmation(action)),
+    }
 }
 
 #[cfg(test)]
@@ -705,16 +762,40 @@ mod tests {
     fn wayland_never_offers_x11_only_screenshot_tools() {
         let names: Vec<String> = screenshot_candidates(Session::Wayland).iter().map(|c| c.argv[0].clone()).collect();
         assert!(!names.iter().any(|n| n == "maim" || n == "scrot" || n == "import"), "{names:?}");
-        assert!(screenshot_install_hint(Session::Wayland).contains("Wayland"));
+        assert!(screenshot_install_hint(Session::Wayland).contains("X11 tools such as maim or scrot cannot capture a Wayland desktop"));
     }
 
     #[cfg(unix)]
     #[test]
     fn a_hung_tool_is_killed_and_output_is_captured() {
-        let slow = run_bounded(&a(&["sleep", "5"]), Duration::from_millis(200));
-        assert!(slow.unwrap_err().to_string().contains("did not finish"));
+        let dir = PrivateDir::new().unwrap();
+        let pidfile = dir.0.join("pid");
+        let script = format!("echo $$ > '{}'; exec sleep 5", pidfile.display());
+        let slow = run_bounded(&a(&["sh", "-c", &script]), Duration::from_millis(500));
+        assert!(slow.unwrap_err().to_string().ends_with(STOPPED));
+        let pid: i32 = std::fs::read_to_string(&pidfile).unwrap().trim().parse().unwrap();
+        // the child was killed and reaped, so the pid no longer exists
+        assert_ne!(unsafe { libc::kill(pid, 0) }, 0, "the hung tool must be gone");
         let ok = run_bounded(&a(&["echo", "hi"]), Duration::from_secs(5)).unwrap();
         assert_eq!(String::from_utf8_lossy(&ok.stdout).trim(), "hi");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_descendant_holding_the_pipe_does_not_hang_past_the_deadline() {
+        let start = Instant::now();
+        let out = run_bounded(&a(&["sh", "-c", "sleep 4 & echo done"]), Duration::from_secs(5)).unwrap();
+        assert!(start.elapsed() < Duration::from_secs(3), "waited for the background child");
+        assert!(out.status.success());
+    }
+
+    #[test]
+    fn only_coordinate_actions_need_the_screen_scale() {
+        assert!(uses_coordinates(&Action::Move { x: 1, y: 2 }));
+        assert!(uses_coordinates(&Action::Click { x: Some(1), y: Some(2), button: Button::Left, double: false }));
+        assert!(!uses_coordinates(&Action::Click { x: None, y: None, button: Button::Left, double: false }));
+        assert!(!uses_coordinates(&Action::Type { text: "x".into() }));
+        assert!(!uses_coordinates(&Action::Key { combo: a(&["a"]) }));
     }
 
     #[test]
@@ -722,6 +803,8 @@ mod tests {
         let (a1, b1) = (PrivateDir::new().unwrap(), PrivateDir::new().unwrap());
         assert_ne!(a1.0, b1.0);
         assert!(a1.0.is_dir());
+        #[cfg(unix)]
+        assert_eq!(std::os::unix::fs::PermissionsExt::mode(&std::fs::metadata(&a1.0).unwrap().permissions()) & 0o777, 0o700);
         let p = a1.0.clone();
         drop(a1);
         assert!(!p.exists());
