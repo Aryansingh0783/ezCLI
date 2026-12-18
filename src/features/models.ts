@@ -29,12 +29,13 @@ export const Models = {
   data: { list: [], loaded: [], server: '', error: '' },
   pc: { found: [], scanning: false, deep: false, error: '', done: false },
   hub: { query: '', repos: [], repo: '', files: [], loading: false, error: '', searched: false },
+  unc: { query: '', repos: [], repo: '', files: [], loading: false, error: '', searched: false, preset: 'abliterated' }, // the Uncensored tab's own search
   rec: { items: [], loading: false, done: false, note: '' },
   dl: {}, // downloads in progress or finished, by key: { state, bytes, total, path, error }
   llama: { installed: true, plan: '', path: '', version: '' },
   latest: { tag: '', checking: false, error: '' }, // the newest llama.cpp release, once asked
   confirmDel: '', // the model file waiting for a second click to be deleted
-  tab: 'discover', // which tab is showing: discover | mine | lmstudio
+  tab: 'discover', // which tab is showing: discover | mine | lmstudio | uncensored
   defaultDir: '', // where models are saved unless the user picks a folder
   starting: 0, // starts being sent to the backend (polling waits for them)
   pendingChat: '', // the model file to start chatting with once llama.cpp has been installed
@@ -363,30 +364,37 @@ export const Models = {
     }
   },
 
+  /** Which search state the open tab uses: Discover and Uncensored each keep their own. */
+  hubKey() {
+    return this.tab === 'uncensored' ? 'unc' : 'hub';
+  },
+
   async searchHub() {
+    const k = this.hubKey();
     const input = this.dlg && this.dlg.querySelector('[data-search-input]');
-    const q = (input ? input.value : this.hub.query).trim();
-    this.hub = { ...this.hub, query: q, loading: true, error: '', repo: '', files: [], searched: true };
+    const q = (input ? input.value : this[k].query).trim();
+    this[k] = { ...this[k], query: q, loading: true, error: '', repo: '', files: [], searched: true };
     this.render();
     try {
-      this.hub.repos = await invoke('hub_search', { query: q });
+      this[k].repos = await invoke('hub_search', { query: k === 'unc' ? `${q} ${this.unc.preset}`.trim() : q });
     } catch (e) {
-      this.hub.error = String(e);
-      this.hub.repos = [];
+      this[k].error = String(e);
+      this[k].repos = [];
     }
-    this.hub.loading = false;
+    this[k].loading = false;
     this.render();
   },
 
   async openRepo(id) {
-    this.hub = { ...this.hub, repo: id, files: [], loading: true, error: '' };
+    const k = this.hubKey();
+    this[k] = { ...this[k], repo: id, files: [], loading: true, error: '' };
     this.render();
     try {
-      this.hub.files = await invoke('hub_files', { repo: id });
+      this[k].files = await invoke('hub_files', { repo: id });
     } catch (e) {
-      this.hub.error = String(e);
+      this[k].error = String(e);
     }
-    this.hub.loading = false;
+    this[k].loading = false;
     this.render();
   },
 
@@ -563,8 +571,8 @@ export const Models = {
   },
 
   /** The Hugging Face browser: search, pick a model, pick a file, download. */
-  browser() {
-    const h = this.hub;
+  browser(uncensored = false) {
+    const h = uncensored ? this.unc : this.hub;
     const rows = h.repo
       ? h.files.map((f) => {
           const key = `${h.repo}/${f.path}`;
@@ -585,11 +593,11 @@ export const Models = {
           this.el('div', { class: 'mrow mclick', 'data-repo': r.id, role: 'button', tabindex: '0' }, this.el('div', { class: 'mrow-main' }, this.el('div', { class: 'mrow-name', text: r.id }), this.el('div', { class: 'mrow-meta', text: `${r.downloads.toLocaleString()} downloads · ${r.likes.toLocaleString()} likes` })), this.el('span', { class: 'mmuted', text: 'Files ›' }))
         );
     return [
-      this.sec('Find more', 'Search Hugging Face for GGUF models. Downloads are checked against its checksum.'),
-      this.el('div', { class: 'msettings' }, this.el('input', { type: 'text', 'data-search-input': true, class: 'mfolder', placeholder: 'Search, e.g. qwen3 8b, llama 3.1, gemma', value: h.query }), this.btn(h.loading && !h.repo ? 'Searching…' : 'Search', { 'data-search': true }), h.repo && this.btn('‹ Back to results', { 'data-hub-back': true })),
+      !uncensored && this.sec('Find more', 'Search Hugging Face for GGUF models. Downloads are checked against its checksum.'),
+      this.el('div', { class: 'msettings' }, this.el('input', { type: 'text', 'data-search-input': true, class: 'mfolder', placeholder: uncensored ? 'Narrow it down, e.g. qwen3 8b, llama 3.1, gemma' : 'Search, e.g. qwen3 8b, llama 3.1, gemma', value: h.query }), this.btn(h.loading && !h.repo ? 'Searching…' : 'Search', { 'data-search': true }), h.repo && this.btn('‹ Back to results', { 'data-hub-back': true })),
       h.error && this.el('p', { class: 'merror', text: h.error }),
       h.repo && this.el('p', { class: 'mmuted', text: `${h.repo}: pick a size. Smaller files (Q4) run on less memory; larger ones are more exact.` }),
-      this.el('div', { class: 'mlist' }, rows.length ? rows : this.el('p', { class: 'mmuted', text: h.loading ? 'Loading…' : h.searched ? 'Nothing found. Try another name.' : 'Type a model name and press Search.' }))
+      this.el('div', { class: 'mlist' }, rows.length ? rows : this.el('p', { class: 'mmuted', text: h.loading ? 'Loading…' : h.searched ? 'Nothing found. Try another name.' : uncensored ? 'Press Search to list uncensored models, or type a model name first.' : 'Type a model name and press Search.' }))
     ];
   },
 
@@ -610,6 +618,21 @@ export const Models = {
     );
   },
 
+  /** Models with their refusals removed (abliterated or fine-tuned uncensored): their own tab, with their own search. */
+  uncensoredTab() {
+    const presets = [
+      ['abliterated', 'Refusal direction removed from an existing model'],
+      ['uncensored', 'Fine-tuned without refusals'],
+      ['dolphin', 'The Dolphin fine-tunes']
+    ];
+    return [
+      this.locationRow(),
+      this.sec('Uncensored models', 'Abliterated and uncensored GGUF models from Hugging Face. They have their safety refusals removed, so they will answer things other models decline. What you ask them to do, and what you do with the answers, is on you.'),
+      this.el('div', { class: 'mpresets', role: 'group', 'aria-label': 'Kind of uncensored model' }, presets.map(([id, hint]) => this.btn(id, { 'data-unc-preset': id, title: hint, class: 'btn mpreset' + (this.unc.preset === id ? ' on' : '') }))),
+      ...this.browser(true)
+    ];
+  },
+
   discoverTab() {
     return [this.locationRow(), ...this.recommended(), ...this.browser()];
   },
@@ -618,7 +641,7 @@ export const Models = {
     const $e = (t, p, ...k) => this.el(t, p, ...k);
     const rows = this.pc.found.map((m) => {
       const f = this.fit(m.bytes);
-      const meta = [m.quant, this.fmtSize(m.bytes), m.source].filter(Boolean).join(' · ');
+      const meta = [m.quant, this.fmtSize(m.bytes), m.source, /abliterat|uncensor|dolphin/i.test(m.name) ? 'uncensored' : ''].filter(Boolean).join(' · ');
       return $e(
         'div',
         { class: 'mrow', title: m.path },
@@ -711,7 +734,7 @@ export const Models = {
     const mine = d.querySelector('[data-tab="mine"] .mcount');
     if (mine) mine.textContent = this.pc.found.length ? String(this.pc.found.length) : '';
     d.querySelector('.models-setup').replaceChildren(...[this.runtimeNote()].filter(Boolean));
-    const kids = this.tab === 'mine' ? this.mineTab() : this.tab === 'lmstudio' ? this.lmstudioTab() : this.discoverTab();
+    const kids = this.tab === 'mine' ? this.mineTab() : this.tab === 'lmstudio' ? this.lmstudioTab() : this.tab === 'uncensored' ? this.uncensoredTab() : this.discoverTab();
     body.replaceChildren(...kids.filter(Boolean));
     for (const [k, v] of Object.entries(keep.vals)) {
       const i = body.querySelector(`[data-${k}]`);
@@ -744,7 +767,7 @@ export const Models = {
     d.append(
       this.el('div', { class: 'models-head' }, this.el('div', {}, this.el('h2', { text: 'Local models' }), this.el('div', { class: 'models-hw' })), this.btn('Done', { 'data-close': true })),
       this.el('div', { class: 'models-setup' }),
-      this.el('div', { class: 'models-tabs', role: 'tablist' }, tab('discover', 'Discover'), tab('mine', 'My models ', this.el('span', { class: 'mcount' })), tab('lmstudio', 'LM Studio')),
+      this.el('div', { class: 'models-tabs', role: 'tablist' }, tab('discover', 'Discover'), tab('mine', 'My models ', this.el('span', { class: 'mcount' })), tab('lmstudio', 'LM Studio'), tab('uncensored', 'Uncensored')),
       this.el('div', { class: 'models-body' })
     );
     document.body.appendChild(d);
@@ -767,12 +790,16 @@ export const Models = {
         this.confirmDel = '';
         return void this.render();
       }
+      if (t.dataset.uncPreset) {
+        this.unc.preset = t.dataset.uncPreset;
+        return void this.searchHub();
+      }
       if (t.hasAttribute('data-search')) return void this.searchHub();
       if (t.hasAttribute('data-hub-back')) {
-        this.hub = { ...this.hub, repo: '', files: [], error: '' };
+        this[this.hubKey()] = { ...this[this.hubKey()], repo: '', files: [], error: '' };
         return void this.render();
       }
-      if (t.dataset.dl) return void this.download(this.hub.files.find((x) => x.path === t.dataset.dl), this.hub.repo);
+      if (t.dataset.dl) return void this.download(this[this.hubKey()].files.find((x) => x.path === t.dataset.dl), this[this.hubKey()].repo);
       if (t.dataset.rec) {
         const r = this.rec.items.find((x) => x.repo === t.dataset.rec);
         if (!r) return;
