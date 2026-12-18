@@ -65,3 +65,27 @@ export function crashPlan(c: CrashContext): CrashPlan {
       '  3. Update llama.cpp (Models > llama.cpp) or try a different model file.'
   };
 }
+
+/** The tail of a local model's output to keep for explaining why it would not load. */
+export const LOAD_LOG_MAX = 8000;
+
+/** Keep only the last LOAD_LOG_MAX characters of a process's output. */
+export function appendLoadLog(log: string | undefined, chunk: string): string {
+  const next = (log || '') + chunk;
+  return next.length > LOAD_LOG_MAX ? next.slice(-LOAD_LOG_MAX) : next;
+}
+
+/** A plain explanation when llama.cpp could not read the model file at all, or null when the output does not say so.
+ *  "invalid ggml type N" means the file was quantised with a type this llama.cpp build does not know: usually a
+ *  custom format from a fork (for example ternary or 1-bit "PTQ" files), which no ezCLI or GPU setting can fix. */
+export function loadFailureNotice(agentId: string, exitCode: unknown, output: string | undefined): string | null {
+  if (agentId !== 'gguf' || Number(exitCode) === 0 || !output) return null;
+  const m = output.match(/invalid ggml type (\d+)/);
+  if (!m) return null;
+  return (
+    `This model file uses a quantisation format (ggml type ${m[1]}) that this llama.cpp build cannot read, so it never started.\n` +
+    'It is a custom format from a llama.cpp fork, not a problem with ezCLI, the GPU or the CPU setting. Try, in this order:\n' +
+    '  1. Models > llama.cpp > "Update", in case a newer build has added the format.\n' +
+    '  2. Download a standard file of the same model instead: Q4_K_M, Q5_K_M, Q6_K or Q8_0.'
+  );
+}

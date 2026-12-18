@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { crashPlan, hex, isCrash } from './crash';
+import { appendLoadLog, crashPlan, hex, isCrash, LOAD_LOG_MAX, loadFailureNotice } from './crash';
 
 const base = { agentId: 'gguf', modeId: 'gpu', modes: ['gpu', 'cpu'], alreadyFailedOver: false };
 
@@ -40,5 +40,23 @@ describe('crashPlan', () => {
   it('leaves ordinary exits, user stops and other agents alone', () => {
     for (const exitCode of [0, 1, 130, 3221225786, null, undefined, 'x']) expect(crashPlan({ ...base, exitCode }).kind).toBe('none');
     expect(crashPlan({ ...base, agentId: 'ollama', exitCode: 3221225477 }).kind).toBe('none');
+  });
+});
+
+describe('loadFailureNotice', () => {
+  const out = "E gguf_init_from_reader: tensor 'output.weight' has invalid ggml type 143. should be in [0, 44)\nE llama_model_load: error loading model";
+  it('explains a model file in a format llama.cpp cannot read', () => {
+    const n = loadFailureNotice('gguf', 1, out);
+    expect(n).toContain('ggml type 143');
+    expect(n).toContain('Q4_K_M');
+  });
+  it('stays quiet for other agents, clean exits and other errors', () => {
+    expect(loadFailureNotice('ollama', 1, out)).toBeNull();
+    expect(loadFailureNotice('gguf', 0, out)).toBeNull();
+    expect(loadFailureNotice('gguf', 1, 'out of memory')).toBeNull();
+  });
+  it('keeps only the tail of the output', () => {
+    expect(appendLoadLog('a'.repeat(LOAD_LOG_MAX), 'xyz')).toHaveLength(LOAD_LOG_MAX);
+    expect(appendLoadLog(undefined, 'hi')).toBe('hi');
   });
 });

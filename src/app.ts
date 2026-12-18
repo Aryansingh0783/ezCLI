@@ -1,4 +1,4 @@
-import { crashPlan } from './core/crash';
+import { appendLoadLog, crashPlan, loadFailureNotice } from './core/crash';
 import { TERM_LIGHT, TERM_THEMES } from './core/term-themes';
 export { TERM_THEMES };
 import { SCROLLBACK_CHOICES, pickScrollback } from './core/scrollback';
@@ -1301,6 +1301,8 @@ export async function attachPty(s, ptyId, isCurrentLaunch = () => true) {
   const unlistenData = await listen(`pty-data:${ptyId}`, (e) => {
     if (!isCurrentLaunch() || s.ptyId !== ptyId) return;
     s.term.write(e.payload);
+    // a local model's recent output, kept to explain a model file that will not load (see core/crash.ts)
+    if (s.agentId === 'gguf') s.loadLog = appendLoadLog(s.loadLog, e.payload);
     const usageChanged = Usage.ingest(s.usage, e.payload, false);
     s.lastOutputAt = Date.now();
     if (!s.working) {
@@ -1349,6 +1351,9 @@ export async function attachPty(s, ptyId, isCurrentLaunch = () => true) {
       alreadyFailedOver: Boolean(s.crashFailover)
     });
     if (plan.kind !== 'none') s.term.write(`\r\n\x1b[38;2;230;180;80m${plan.notice.replace(/\n/g, '\r\n')}\x1b[0m\r\n`);
+    const loadNotice = plan.kind === 'none' ? loadFailureNotice(s.agentId, e.payload, s.loadLog) : null;
+    s.loadLog = '';
+    if (loadNotice) s.term.write(`\r\n\x1b[38;2;230;180;80m${loadNotice.replace(/\n/g, '\r\n')}\x1b[0m\r\n`);
     if (plan.kind === 'failover') {
       s.crashFailover = true;
       s.modeId = plan.toMode;
