@@ -143,6 +143,12 @@ export const Models = {
     return null;
   },
 
+  /** True for a file name that looks like a custom quantisation from a llama.cpp fork (1-bit / ternary "PTQ" or
+   *  Bonsai files), which a standard llama.cpp build refuses with "invalid ggml type". */
+  forkOnly(name) {
+    return /(^|[^a-z])PTQ\d|bonsai/i.test(String(name || ''));
+  },
+
   /** Rank of a quantisation: higher is closer to the original model. Anything below Q4_K or above Q8 is left out. */
   quantRank(q) {
     const u = String(q || '').toUpperCase();
@@ -585,7 +591,7 @@ export const Models = {
           return this.el(
             'div',
             { class: 'mrow' },
-            this.el('div', { class: 'mrow-main' }, this.el('div', { class: 'mrow-name', text: base }), this.el('div', { class: 'mrow-meta', text: [f.quant, this.gb(f.size), f.sha256 ? 'checksum verified after download' : ''].filter(Boolean).join(' · ') }), busy && this.progressBar(d), done && d.path && this.el('div', { class: 'mmuted', text: `Saved to ${d.path}` }), d && d.state === 'error' && this.el('div', { class: 'merror', text: d.error })),
+            this.el('div', { class: 'mrow-main' }, this.el('div', { class: 'mrow-name', text: base }), this.el('div', { class: 'mrow-meta', text: [f.quant, this.gb(f.size), f.sha256 ? 'checksum verified after download' : ''].filter(Boolean).join(' · ') }), this.forkOnly(base) && this.el('div', { class: 'merror', text: 'Custom format from a llama.cpp fork: the standard llama.cpp ezCLI installs will most likely refuse it. Pick a Q4_K_M, Q5_K_M, Q6_K or Q8_0 file instead.' }), busy && this.progressBar(d), done && d.path && this.el('div', { class: 'mmuted', text: `Saved to ${d.path}` }), d && d.state === 'error' && this.el('div', { class: 'merror', text: d.error })),
             fit && this.el('span', { class: `mfit ${fit.cls}`, text: fit.text }),
             busy ? this.btn('Cancel', { 'data-dl-cancel': key }) : done ? this.btn('Chat', { 'data-gguf': d.path }, true) : this.btn('Download', { 'data-dl': f.path })
           );
@@ -642,7 +648,7 @@ export const Models = {
     const $e = (t, p, ...k) => this.el(t, p, ...k);
     const rows = this.pc.found.map((m) => {
       const f = this.fit(m.bytes);
-      const meta = [m.quant, this.fmtSize(m.bytes), m.source, /abliterat|uncensor|dolphin/i.test(m.name) ? 'uncensored' : ''].filter(Boolean).join(' · ');
+      const meta = [m.quant, this.fmtSize(m.bytes), m.source, /abliterat|uncensor|dolphin/i.test(m.name) ? 'uncensored' : '', this.forkOnly(m.name) ? 'custom format: likely needs a llama.cpp fork' : ''].filter(Boolean).join(' · ');
       return $e(
         'div',
         { class: 'mrow', title: m.path },
