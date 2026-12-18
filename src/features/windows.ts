@@ -1,3 +1,4 @@
+import { appendLoadLog } from '../core/crash';
 import { addSession } from '../stores/app';
 import type { Session } from '../stores/app';
 import { $, IS_MAIN_WINDOW, Usage, WINDOW_PARAMS, active, addSpace, agent, attachPty, createTerminal, fitSession, hooks, invalidateLaunch, invoke, prefs, renderSpaces, renderTabs, safe, selectSession, selectSpace, space, spaceIdFor, spaceSessions, state, tabMenuItems, toast, updateScrollButton } from '../app';
@@ -125,6 +126,8 @@ const Windows = (() => {
     try {
       const tail = await invoke('pty_tail', { id: h.ptyId, since: 0 });
       term.write(tail.data);
+      // what was printed before this window subscribed counts too when explaining a model that will not load
+      if (s.agentId === 'gguf') s.loadLog = appendLoadLog(tail.data, s.loadLog || '');
     } catch {
       term.writeln('\x1b[38;2;106;106;112m(earlier output is not available)\x1b[0m');
     }
