@@ -20,6 +20,9 @@ const PROBE_TIMEOUT: Duration = Duration::from_secs(3);
 /// Extra time per character when typing: the tools type at a fixed per-key delay (xdotool 12 ms, ydotool about
 /// 24 ms), so a long text must not be cut off by the time limit meant for one click.
 const TYPE_PER_CHAR: Duration = Duration::from_millis(50);
+/// The longest a single typing call may run however long its text is, so a huge text (or one still typing after PC
+/// control is turned off) is stopped within a few minutes instead of running for hours.
+const TYPE_MAX: Duration = Duration::from_secs(180);
 /// After a tool exits, how long to wait for its output pipes to close.
 const DRAIN_GRACE: Duration = Duration::from_millis(500);
 /// Ends the timeout error; `perform` looks for it to warn that input may have been partly delivered.
@@ -598,7 +601,9 @@ pub fn probe_backend() -> Result<String> {
 /// How long each command line of `action` may run: typing gets extra time for every character.
 fn step_timeout(action: &Action) -> Duration {
     match action {
-        Action::Type { text } => TOOL_TIMEOUT.saturating_add(TYPE_PER_CHAR.saturating_mul(u32::try_from(text.chars().count()).unwrap_or(u32::MAX))),
+        Action::Type { text } => TOOL_TIMEOUT
+            .saturating_add(TYPE_PER_CHAR.saturating_mul(u32::try_from(text.chars().count()).unwrap_or(u32::MAX)))
+            .min(TYPE_MAX),
         _ => TOOL_TIMEOUT,
     }
 }
@@ -807,6 +812,8 @@ mod tests {
         let long = Action::Type { text: "x".repeat(2000) };
         assert!(step_timeout(&long) >= TOOL_TIMEOUT + Duration::from_millis(24 * 2000), "{:?}", step_timeout(&long));
         assert_eq!(step_timeout(&Action::Type { text: String::new() }), TOOL_TIMEOUT);
+        // a megabyte of text is still stopped within the cap, not after hours
+        assert_eq!(step_timeout(&Action::Type { text: "x".repeat(1 << 20) }), TYPE_MAX);
     }
 
     #[test]

@@ -720,7 +720,8 @@ export const Models = {
     this.shownTab = this.tab;
     for (const k of ['search-input', 'folder-input']) {
       const i = body.querySelector(`[data-${k}]`);
-      if (i && sameTab) keep.vals[k] = i.value;
+      // only the search box belongs to one tab; a folder path being typed is kept across tabs
+      if (i && (sameTab || k === 'folder-input')) keep.vals[k] = i.value;
     }
     // the hardware profile may arrive after the panel opens: draw again once it does
     if (!state.systemProfile && !this.profileRetry) {
