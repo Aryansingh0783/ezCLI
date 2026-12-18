@@ -8,7 +8,19 @@
 
 use crate::input::{Action, Button};
 use anyhow::{anyhow, bail, Result};
-use std::process::{Command, Stdio};
+use std::io::Read;
+use std::process::{Command, Output, Stdio};
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::time::{Duration, Instant};
+
+/// How long one screenshot or input tool may run before it is killed.
+const TOOL_TIMEOUT: Duration = Duration::from_secs(15);
+/// A version/help probe must answer much faster than a real action.
+const PROBE_TIMEOUT: Duration = Duration::from_secs(3);
+/// The most wheel clicks one scroll action sends per axis.
+const MAX_SCROLL_CLICKS: u32 = 50;
+/// Pixel width of the last screenshot, used to find the macOS Retina factor (0 = none taken yet).
+static LAST_SHOT_WIDTH: AtomicU32 = AtomicU32::new(0);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Session {
@@ -21,7 +33,14 @@ pub enum Session {
 /// What kind of desktop this process runs under, from the environment.
 pub fn session() -> Session {
     let set = |k: &str| std::env::var_os(k).is_some_and(|v| !v.is_empty());
-    session_from(cfg!(target_os = "macos"), set("WAYLAND_DISPLAY"), set("DISPLAY"))
+    let xdg = std::env::var("XDG_SESSION_TYPE").unwrap_or_default();
+    session_from(cfg!(target_os = "macos"), wayland_env(&xdg, set("WAYLAND_DISPLAY")), set("DISPLAY"))
+}
+
+/// Wayland if the login session says so or a Wayland display is set (XWayland also sets DISPLAY, so DISPLAY alone
+/// must not decide).
+pub fn wayland_env(xdg_session_type: &str, wayland_display: bool) -> bool {
+    wayland_display || xdg_session_type.eq_ignore_ascii_case("wayland")
 }
 
 pub fn session_from(mac: bool, wayland: bool, x11: bool) -> Session {
@@ -38,6 +57,65 @@ pub fn session_from(mac: bool, wayland: bool, x11: bool) -> Session {
 
 fn have(tool: &str) -> bool {
     crate::agents::resolve_command(tool).is_some()
+}
+
+/// Run a program with a time limit, killing it if it does not finish. Output is drained on threads so a full pipe
+/// cannot stall it.
+fn run_bounded(argv: &[String], timeout: Duration) -> Result<Output> {
+    let mut child = Command::new(&argv[0]).args(&argv[1..]).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(|e| anyhow!("could not run {}: {e}", argv[0]))?;
+    fn drain(pipe: Option<impl Read + Send + 'static>) -> std::thread::JoinHandle<Vec<u8>> {
+        std::thread::spawn(move || {
+            let mut buf = Vec::new();
+            if let Some(mut p) = pipe {
+                let _ = p.read_to_end(&mut buf);
+            }
+            buf
+        })
+    }
+    let (out, err) = (drain(child.stdout.take()), drain(child.stderr.take()));
+    let deadline = Instant::now() + timeout;
+    let status = loop {
+        if let Some(st) = child.try_wait()? {
+            break st;
+        }
+        if Instant::now() >= deadline {
+            let _ = child.kill();
+            let _ = child.wait();
+            bail!("{} did not finish within {} seconds and was stopped", argv[0], timeout.as_secs());
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    };
+    Ok(Output { status, stdout: out.join().unwrap_or_default(), stderr: err.join().unwrap_or_default() })
+}
+
+/// A fresh private directory (mode 0700 where the OS has modes) with an unpredictable name, created exclusively so an
+/// existing path or symlink is never reused. Removed on drop.
+struct PrivateDir(std::path::PathBuf);
+
+impl PrivateDir {
+    fn new() -> Result<Self> {
+        for _ in 0..8 {
+            let mut r = [0u8; 8];
+            getrandom::getrandom(&mut r).map_err(|e| anyhow!("no random bytes for a temp name: {e}"))?;
+            let name: String = r.iter().map(|b| format!("{b:02x}")).collect();
+            let path = std::env::temp_dir().join(format!("ezcli-shot-{name}"));
+            let mut b = std::fs::DirBuilder::new();
+            #[cfg(unix)]
+            std::os::unix::fs::DirBuilderExt::mode(&mut b, 0o700);
+            match b.create(&path) {
+                Ok(()) => return Ok(PrivateDir(path)),
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                Err(e) => bail!("could not create a private temp directory: {e}"),
+            }
+        }
+        bail!("could not create a private temp directory")
+    }
+}
+
+impl Drop for PrivateDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
 }
 
 /* ------------------------------------------------------------------------------------------- screenshots */
@@ -60,7 +138,8 @@ pub fn screenshot_candidates(session: Session) -> Vec<ShotCmd> {
     let x11 = [cmd(true, &["maim"]), cmd(false, &["scrot", "-o", "{FILE}"]), cmd(false, &["import", "-window", "root", "{FILE}"]), cmd(false, &["gnome-screenshot", "-f", "{FILE}"])];
     match session {
         Session::Mac => vec![cmd(false, &["screencapture", "-x", "-t", "png", "{FILE}"])],
-        Session::Wayland => wayland.into_iter().chain(x11).collect(),
+        // X11-only tools are not offered: under Wayland they capture black or only XWayland windows
+        Session::Wayland => wayland.into_iter().collect(),
         Session::X11 => x11.into_iter().collect(),
         Session::Headless => Vec::new(),
     }
@@ -69,7 +148,7 @@ pub fn screenshot_candidates(session: Session) -> Vec<ShotCmd> {
 pub fn screenshot_install_hint(session: Session) -> &'static str {
     match session {
         Session::Mac => "macOS should have screencapture built in; check Screen Recording permission for ezCLI in System Settings > Privacy & Security.",
-        Session::Wayland => "Install a screenshot tool: grim (wlroots compositors such as Sway or Hyprland), or gnome-screenshot (GNOME), or spectacle (KDE).",
+        Session::Wayland => "No Wayland-capable screenshot tool worked (X11 tools such as maim or scrot cannot capture a Wayland desktop). Install one: grim (wlroots compositors such as Sway or Hyprland), or gnome-screenshot (GNOME), or spectacle (KDE).",
         Session::X11 => "Install a screenshot tool: maim or scrot (for example `sudo pacman -S maim`, `sudo apt install maim`).",
         Session::Headless => "There is no desktop session (neither WAYLAND_DISPLAY nor DISPLAY is set), so there is no screen to capture.",
     }
@@ -86,10 +165,16 @@ pub fn screenshot_png() -> Result<(Vec<u8>, String)> {
         if !have(&tool) {
             continue;
         }
-        let file = std::env::temp_dir().join(format!("ezcli-shot-{}-{}.png", std::process::id(), tried.len()));
+        let dir = match PrivateDir::new() {
+            Ok(d) => d,
+            Err(e) => {
+                tried.push(format!("{tool}: {e}"));
+                continue;
+            }
+        };
+        let file = dir.0.join("shot.png");
         let argv: Vec<String> = shot.argv.iter().map(|a| a.replace("{FILE}", &file.to_string_lossy())).collect();
-        let out = Command::new(&argv[0]).args(&argv[1..]).stdin(Stdio::null()).stderr(Stdio::piped()).output();
-        let bytes = match out {
+        let bytes = match run_bounded(&argv, TOOL_TIMEOUT) {
             Ok(o) if o.status.success() => {
                 if shot.stdout {
                     o.stdout
@@ -99,7 +184,6 @@ pub fn screenshot_png() -> Result<(Vec<u8>, String)> {
             }
             Ok(o) => {
                 tried.push(format!("{tool}: {}", String::from_utf8_lossy(&o.stderr).trim().lines().next().unwrap_or("failed")));
-                let _ = std::fs::remove_file(&file);
                 continue;
             }
             Err(e) => {
@@ -107,7 +191,7 @@ pub fn screenshot_png() -> Result<(Vec<u8>, String)> {
                 continue;
             }
         };
-        let _ = std::fs::remove_file(&file);
+        drop(dir);
         if bytes.starts_with(PNG_SIGNATURE) {
             return Ok((bytes, tool));
         }
@@ -144,7 +228,9 @@ pub fn decode_png_rgb(bytes: &[u8]) -> Result<(Vec<u8>, u32, u32)> {
 /// The primary screen as packed RGB (what `capture.rs` expects).
 pub fn grab_primary_rgb() -> Result<(Vec<u8>, u32, u32)> {
     let (png, _tool) = screenshot_png()?;
-    decode_png_rgb(&png)
+    let (rgb, w, h) = decode_png_rgb(&png)?;
+    LAST_SHOT_WIDTH.store(w, Ordering::Relaxed);
+    Ok((rgb, w, h))
 }
 
 /* ------------------------------------------------------------------------------------------------ input */
@@ -224,6 +310,11 @@ fn s(parts: &[&str]) -> Vec<String> {
     parts.iter().map(|p| p.to_string()).collect()
 }
 
+/// Wheel clicks for a scroll amount: at least 1, at most `MAX_SCROLL_CLICKS`.
+fn clamp_clicks(amount: i32) -> u32 {
+    amount.unsigned_abs().clamp(1, MAX_SCROLL_CLICKS)
+}
+
 /// The command lines that perform `action` with xdotool.
 pub fn plan_xdotool(action: &Action) -> Result<Vec<Vec<String>>> {
     let mut steps: Vec<Vec<String>> = Vec::new();
@@ -248,7 +339,7 @@ pub fn plan_xdotool(action: &Action) -> Result<Vec<Vec<String>>> {
             // buttons 4 and 5 are wheel up and down, 6 and 7 are left and right; positive dy scrolls down
             for (amount, plus, minus) in [(*dy, "5", "4"), (*dx, "7", "6")] {
                 if amount != 0 {
-                    steps.push(vec!["xdotool".into(), "click".into(), "--repeat".into(), amount.unsigned_abs().to_string(), (if amount > 0 { plus } else { minus }).into()]);
+                    steps.push(vec!["xdotool".into(), "click".into(), "--repeat".into(), clamp_clicks(amount).to_string(), (if amount > 0 { plus } else { minus }).into()]);
                 }
             }
         }
@@ -312,7 +403,9 @@ fn evdev_code(name: &str) -> Option<u32> {
     })
 }
 
-/// The command lines that perform `action` with ydotool (Wayland). Scrolling is not offered: its wheel syntax differs
+/// The command lines that perform `action` with ydotool (Wayland). Absolute coordinates are passed through as given:
+/// ydotool's absolute space depends on its version and the compositor, and cannot be mapped correctly without
+/// hardware to check, so clicking by coordinates on Wayland is best effort (keyboard input is unaffected). Scrolling is not offered: its wheel syntax differs
 /// between ydotool versions, and a wrong guess would do something else.
 pub fn plan_ydotool(action: &Action) -> Result<Vec<Vec<String>>> {
     let mut steps: Vec<Vec<String>> = Vec::new();
@@ -363,14 +456,42 @@ fn cliclick_key(name: &str) -> String {
     }
 }
 
-/// The command lines that perform `action` with cliclick (macOS). It cannot middle-click or scroll.
-pub fn plan_cliclick(action: &Action) -> Result<Vec<Vec<String>>> {
+/// Screenshot pixels per input point (2.0 on a Retina display), from the screenshot width and the desktop width in
+/// points. Out-of-range or missing values give 1.0.
+pub fn retina_scale(shot_px: u32, desktop_points: u32) -> f64 {
+    if shot_px == 0 || desktop_points == 0 {
+        return 1.0;
+    }
+    let s = shot_px as f64 / desktop_points as f64;
+    if (1.0..=4.0).contains(&s) { s } else { 1.0 }
+}
+
+/// Desktop width in points from Finder's `bounds of window of desktop` ("0, 0, 1440, 900").
+pub fn parse_desktop_width(bounds: &str) -> Option<u32> {
+    let n: Vec<i64> = bounds.split(',').filter_map(|p| p.trim().parse().ok()).collect();
+    (n.len() == 4).then(|| (n[2] - n[0]).try_into().ok()).flatten()
+}
+
+fn mac_scale() -> f64 {
+    let argv = s(&["osascript", "-e", "tell application \"Finder\" to get bounds of window of desktop"]);
+    let points = run_bounded(&argv, PROBE_TIMEOUT).ok().and_then(|o| parse_desktop_width(&String::from_utf8_lossy(&o.stdout)));
+    retina_scale(LAST_SHOT_WIDTH.load(Ordering::Relaxed), points.unwrap_or(0))
+}
+
+/// A screenshot-pixel coordinate as an input point.
+fn to_points(v: i32, scale: f64) -> i32 {
+    (v as f64 / scale).round() as i32
+}
+
+/// The command lines that perform `action` with cliclick (macOS). It cannot middle-click or scroll. `scale` converts
+/// the screenshot's pixel coordinates to cliclick's points (2.0 on Retina).
+pub fn plan_cliclick(action: &Action, scale: f64) -> Result<Vec<Vec<String>>> {
     let at = |x: &Option<i32>, y: &Option<i32>| match (x, y) {
-        (Some(x), Some(y)) => format!("{x},{y}"),
+        (Some(x), Some(y)) => format!("{},{}", to_points(*x, scale), to_points(*y, scale)),
         _ => ".".to_string(),
     };
     Ok(match action {
-        Action::Move { x, y } => vec![vec!["cliclick".into(), format!("m:{x},{y}")]],
+        Action::Move { x, y } => vec![vec!["cliclick".into(), format!("m:{},{}", to_points(*x, scale), to_points(*y, scale))]],
         Action::Click { x, y, button, double } => {
             let verb = match (button, double) {
                 (Button::Left, false) => "c",
@@ -410,17 +531,31 @@ pub fn plan_cliclick(action: &Action) -> Result<Vec<Vec<String>>> {
     })
 }
 
-pub fn plan(backend: Backend, action: &Action) -> Result<Vec<Vec<String>>> {
+pub fn plan(backend: Backend, action: &Action, scale: f64) -> Result<Vec<Vec<String>>> {
     match backend {
         Backend::Xdotool => plan_xdotool(action),
         Backend::Ydotool => plan_ydotool(action),
-        Backend::Cliclick => plan_cliclick(action),
+        Backend::Cliclick => plan_cliclick(action, scale),
     }
 }
 
 /// Which input tool this machine would use, without injecting anything (for the self-test).
+#[cfg(test)]
 pub fn backend_name() -> Result<String> {
     choose_backend(session(), &have).map(|b| b.name().to_string())
+}
+
+/// Like `backend_name`, but also runs the tool's version or help output (nothing is moved or typed) to prove it starts.
+pub fn probe_backend() -> Result<String> {
+    let backend = choose_backend(session(), &have)?;
+    let flag = match backend {
+        Backend::Xdotool => "--version",
+        Backend::Ydotool => "--help",
+        Backend::Cliclick => "-h",
+    };
+    // any exit status is fine (some tools print usage and exit non-zero); a spawn failure or a hang is not
+    run_bounded(&[backend.name().to_string(), flag.to_string()], PROBE_TIMEOUT)?;
+    Ok(backend.name().to_string())
 }
 
 /// A short, human-readable confirmation, the same wording the Windows path gives the model.
@@ -443,8 +578,9 @@ fn confirmation(action: &Action) -> String {
 pub fn perform(action: &Action) -> Result<String> {
     let session = session();
     let backend = choose_backend(session, &have)?;
-    for argv in plan(backend, action)? {
-        let out = Command::new(&argv[0]).args(&argv[1..]).stdin(Stdio::null()).output().map_err(|e| anyhow!("could not run {}: {e}", argv[0]))?;
+    let scale = if backend == Backend::Cliclick { mac_scale() } else { 1.0 };
+    for argv in plan(backend, action, scale)? {
+        let out = run_bounded(&argv, TOOL_TIMEOUT)?;
         if !out.status.success() {
             let why = String::from_utf8_lossy(&out.stderr);
             bail!("{} failed: {}", argv[0], why.trim().lines().next().unwrap_or("no message"));
@@ -543,6 +679,55 @@ mod tests {
     }
 
     #[test]
+    fn scroll_clicks_are_clamped() {
+        assert_eq!(clamp_clicks(0), 1);
+        assert_eq!(clamp_clicks(-3), 3);
+        assert_eq!(clamp_clicks(i32::MIN), MAX_SCROLL_CLICKS);
+        let steps = plan_xdotool(&Action::Scroll { x: None, y: None, dx: 0, dy: 1_000_000 }).unwrap();
+        assert_eq!(steps, vec![a(&["xdotool", "click", "--repeat", "50", "5"])]);
+    }
+
+    #[test]
+    fn retina_points_and_wayland_detection() {
+        assert_eq!(retina_scale(2880, 1440), 2.0);
+        assert_eq!(retina_scale(1440, 1440), 1.0);
+        assert_eq!(retina_scale(0, 1440), 1.0);
+        assert_eq!(retina_scale(10000, 1440), 1.0, "an implausible ratio is ignored");
+        assert_eq!(parse_desktop_width("0, 0, 1440, 900\n"), Some(1440));
+        assert_eq!(parse_desktop_width("garbage"), None);
+        assert_eq!(plan_cliclick(&Action::Click { x: Some(201), y: Some(100), button: Button::Left, double: false }, 2.0).unwrap(), vec![a(&["cliclick", "c:101,50"])]);
+        assert!(wayland_env("wayland", false));
+        assert!(wayland_env("", true));
+        assert!(!wayland_env("x11", false));
+    }
+
+    #[test]
+    fn wayland_never_offers_x11_only_screenshot_tools() {
+        let names: Vec<String> = screenshot_candidates(Session::Wayland).iter().map(|c| c.argv[0].clone()).collect();
+        assert!(!names.iter().any(|n| n == "maim" || n == "scrot" || n == "import"), "{names:?}");
+        assert!(screenshot_install_hint(Session::Wayland).contains("Wayland"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_hung_tool_is_killed_and_output_is_captured() {
+        let slow = run_bounded(&a(&["sleep", "5"]), Duration::from_millis(200));
+        assert!(slow.unwrap_err().to_string().contains("did not finish"));
+        let ok = run_bounded(&a(&["echo", "hi"]), Duration::from_secs(5)).unwrap();
+        assert_eq!(String::from_utf8_lossy(&ok.stdout).trim(), "hi");
+    }
+
+    #[test]
+    fn the_private_dir_is_unique_and_removed_on_drop() {
+        let (a1, b1) = (PrivateDir::new().unwrap(), PrivateDir::new().unwrap());
+        assert_ne!(a1.0, b1.0);
+        assert!(a1.0.is_dir());
+        let p = a1.0.clone();
+        drop(a1);
+        assert!(!p.exists());
+    }
+
+    #[test]
     fn evdev_codes_cover_letters_digits_function_keys() {
         assert_eq!(evdev_code("q"), Some(16));
         assert_eq!(evdev_code("a"), Some(30));
@@ -557,13 +742,13 @@ mod tests {
 
     #[test]
     fn cliclick_command_lines() {
-        assert_eq!(plan_cliclick(&Action::Move { x: 4, y: 5 }).unwrap(), vec![a(&["cliclick", "m:4,5"])]);
-        assert_eq!(plan_cliclick(&Action::Click { x: Some(4), y: Some(5), button: Button::Left, double: true }).unwrap(), vec![a(&["cliclick", "dc:4,5"])]);
-        assert_eq!(plan_cliclick(&Action::Click { x: None, y: None, button: Button::Right, double: false }).unwrap(), vec![a(&["cliclick", "rc:."])]);
-        assert_eq!(plan_cliclick(&Action::Key { combo: a(&["cmd", "c"]) }).unwrap(), vec![a(&["cliclick", "kd:cmd"]), a(&["cliclick", "t:c"]), a(&["cliclick", "ku:cmd"])]);
-        assert_eq!(plan_cliclick(&Action::Key { combo: a(&["enter"]) }).unwrap(), vec![a(&["cliclick", "kp:return"])]);
-        assert!(plan_cliclick(&Action::Scroll { x: None, y: None, dx: 0, dy: 1 }).is_err());
-        assert!(plan_cliclick(&Action::Click { x: None, y: None, button: Button::Middle, double: false }).is_err());
+        assert_eq!(plan_cliclick(&Action::Move { x: 4, y: 5 }, 1.0).unwrap(), vec![a(&["cliclick", "m:4,5"])]);
+        assert_eq!(plan_cliclick(&Action::Click { x: Some(4), y: Some(5), button: Button::Left, double: true }, 1.0).unwrap(), vec![a(&["cliclick", "dc:4,5"])]);
+        assert_eq!(plan_cliclick(&Action::Click { x: None, y: None, button: Button::Right, double: false }, 1.0).unwrap(), vec![a(&["cliclick", "rc:."])]);
+        assert_eq!(plan_cliclick(&Action::Key { combo: a(&["cmd", "c"]) }, 1.0).unwrap(), vec![a(&["cliclick", "kd:cmd"]), a(&["cliclick", "t:c"]), a(&["cliclick", "ku:cmd"])]);
+        assert_eq!(plan_cliclick(&Action::Key { combo: a(&["enter"]) }, 1.0).unwrap(), vec![a(&["cliclick", "kp:return"])]);
+        assert!(plan_cliclick(&Action::Scroll { x: None, y: None, dx: 0, dy: 1 }, 1.0).is_err());
+        assert!(plan_cliclick(&Action::Click { x: None, y: None, button: Button::Middle, double: false }, 1.0).is_err());
     }
 
     #[test]

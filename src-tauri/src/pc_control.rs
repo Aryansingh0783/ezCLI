@@ -40,7 +40,7 @@ pub struct Check {
 }
 
 /// What PC control can do on this machine, found by trying it: take one screenshot, and name the tool that would
-/// inject input (nothing is clicked or typed).
+/// inject input and run its version/help output to prove it starts (nothing is clicked or typed).
 #[derive(serde::Serialize)]
 pub struct SelfTest {
     pub platform: String,
@@ -56,7 +56,7 @@ pub fn selftest() -> SelfTest {
     #[cfg(windows)]
     let input: anyhow::Result<String> = Ok("Windows SendInput".to_string());
     #[cfg(not(windows))]
-    let input: anyhow::Result<String> = crate::pc_tools::backend_name();
+    let input: anyhow::Result<String> = crate::pc_tools::probe_backend();
     let input = match input {
         Ok(tool) => Check { ok: true, detail: format!("Mouse and keyboard are driven with {tool}.") },
         Err(e) => Check { ok: false, detail: e.to_string() },
