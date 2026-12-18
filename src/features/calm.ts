@@ -85,7 +85,7 @@ export const RailSessions = {
       const word = { working: 'working', unseen: 'new reply', error: 'failed' }[dot] || (s.status === 'exited' ? 'ended' : '');
       const m = document.createElement('span');
       m.className = 'rail-session-meta' + (dot === 'unseen' ? ' attn' : '');
-      m.textContent = word;
+      m.textContent = word || relTime(s.lastOutputAt || s.startedAt);
       row.append(d, t, m, x);
       this.box.append(row);
     }
@@ -528,3 +528,10 @@ const ComposerMore = {
   }
 };
 hooks.boot.push(() => ComposerMore.mount());
+
+/** Compact age for the sidebar rows: "now", "5m", "2h", "3d". Empty when the time is unknown. */
+function relTime(at) {
+  if (!at) return '';
+  const m = Math.max(0, Math.floor((Date.now() - at) / 60000));
+  return m < 1 ? 'now' : m < 60 ? `${m}m` : m < 1440 ? `${Math.floor(m / 60)}h` : `${Math.floor(m / 1440)}d`;
+}

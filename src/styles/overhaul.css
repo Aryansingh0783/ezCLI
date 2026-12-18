@@ -181,3 +181,16 @@
 :root:root:root .models-sheet::after { content: 'esc close  ·  ↑/↓ scroll'; }
 :root:root:root #confirmSheet::after { content: 'esc cancel  ·  tab switch  ·  enter pick'; }
 :root:root:root #onboardingSheet::after { content: none; display: none; }
+
+/* ---- reference parity: sidebar footer links, step buttons */
+:root:root:root .rail .rail-foot { height: 26px; min-height: 26px; padding: 0 10px; justify-content: flex-start; }
+:root:root:root .rail .rail-foot .rail-label { font-size: 11.5px; color: var(--muted) !important; }
+:root:root:root .rail .rail-foot:hover .rail-label { color: var(--text) !important; }
+:root:root:root .cm-tools > summary {
+  display: flex; align-items: center; gap: 8px; border: 1px solid var(--o-line-strong); border-radius: var(--o-r);
+  padding: 5px 10px; cursor: pointer; list-style: none; font-size: 12.5px;
+}
+:root:root:root .cm-tools > summary::-webkit-details-marker { display: none; }
+:root:root:root .cm-tools > summary::before { content: '>'; color: var(--brand); font-weight: 700; }
+:root:root:root .cm-tools[open] > summary::before { content: 'v'; }
+:root:root:root .cm-tools > summary:hover { border-color: var(--brand); }

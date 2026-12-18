@@ -2986,6 +2986,11 @@ function wire() {
     $('settingsSheet').showModal();
   });
   $('helpBtn').addEventListener('click', () => $('helpSheet').showModal());
+  $('gettingStartedBtn').addEventListener('click', () => {
+    renderOnboarding();
+    ($('onboardingSheet') as HTMLDialogElement).show();
+  });
+  $('feedbackBtn').addEventListener('click', () => openUrl('https://github.com/Aryansingh0783/ezCLI/issues/new'));
 
   // First-run setup is deliberately optional. Closing with Escape counts as
   // a dismissal so we never interrupt a returning user with the same dialog.
