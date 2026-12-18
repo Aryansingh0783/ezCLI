@@ -36,6 +36,7 @@ export const Models = {
   latest: { tag: '', checking: false, error: '' }, // the newest llama.cpp release, once asked
   confirmDel: '', // the model file waiting for a second click to be deleted
   tab: 'discover', // which tab is showing: discover | mine | lmstudio | uncensored
+  shownTab: '', // the tab the last render drew, so typed text is not carried into another tab's search box
   defaultDir: '', // where models are saved unless the user picks a folder
   starting: 0, // starts being sent to the backend (polling waits for them)
   pendingChat: '', // the model file to start chatting with once llama.cpp has been installed
@@ -714,9 +715,13 @@ export const Models = {
     if (!d) return;
     const body = d.querySelector('.models-body');
     const keep = { top: body.scrollTop, vals: {}, focus: document.activeElement && d.contains(document.activeElement) ? (document.activeElement.getAttribute('data-search-input') !== null ? 'search' : document.activeElement.getAttribute('data-folder-input') !== null ? 'folder' : '') : '' };
+    // typed text is kept only while the same tab stays open: Discover and Uncensored each have their own search box
+    const sameTab = this.shownTab === this.tab;
+    this.shownTab = this.tab;
     for (const k of ['search-input', 'folder-input']) {
       const i = body.querySelector(`[data-${k}]`);
-      if (i) keep.vals[k] = i.value;
+      // only the search box belongs to one tab; a folder path being typed is kept across tabs
+      if (i && (sameTab || k === 'folder-input')) keep.vals[k] = i.value;
     }
     // the hardware profile may arrive after the panel opens: draw again once it does
     if (!state.systemProfile && !this.profileRetry) {

@@ -17,6 +17,12 @@ use std::time::{Duration, Instant};
 const TOOL_TIMEOUT: Duration = Duration::from_secs(15);
 /// A version/help probe must answer much faster than a real action.
 const PROBE_TIMEOUT: Duration = Duration::from_secs(3);
+/// Extra time per character when typing: the tools type at a fixed per-key delay (xdotool 12 ms, ydotool about
+/// 24 ms), so a long text must not be cut off by the time limit meant for one click.
+const TYPE_PER_CHAR: Duration = Duration::from_millis(50);
+/// The longest a single typing call may run however long its text is, so a huge text (or one still typing after PC
+/// control is turned off) is stopped within a few minutes instead of running for hours.
+const TYPE_MAX: Duration = Duration::from_secs(180);
 /// After a tool exits, how long to wait for its output pipes to close.
 const DRAIN_GRACE: Duration = Duration::from_millis(500);
 /// Ends the timeout error; `perform` looks for it to warn that input may have been partly delivered.
@@ -592,6 +598,16 @@ pub fn probe_backend() -> Result<String> {
     Ok(backend.name().to_string())
 }
 
+/// How long each command line of `action` may run: typing gets extra time for every character.
+fn step_timeout(action: &Action) -> Duration {
+    match action {
+        Action::Type { text } => TOOL_TIMEOUT
+            .saturating_add(TYPE_PER_CHAR.saturating_mul(u32::try_from(text.chars().count()).unwrap_or(u32::MAX)))
+            .min(TYPE_MAX),
+        _ => TOOL_TIMEOUT,
+    }
+}
+
 /// A short, human-readable confirmation, the same wording the Windows path gives the model.
 fn confirmation(action: &Action) -> String {
     match action {
@@ -620,7 +636,7 @@ pub fn perform(action: &Action) -> Result<String> {
         if failure.is_some() && !argv.get(1).is_some_and(|a| a.starts_with("ku:")) {
             continue;
         }
-        let result = run_bounded(argv, TOOL_TIMEOUT).map_err(|e| {
+        let result = run_bounded(argv, step_timeout(action)).map_err(|e| {
             let msg = e.to_string();
             if msg.ends_with(STOPPED) {
                 anyhow!("{msg}. The action may have been partly delivered, so check the screen before repeating it")
@@ -787,6 +803,17 @@ mod tests {
         let out = run_bounded(&a(&["sh", "-c", "sleep 4 & echo done"]), Duration::from_secs(5)).unwrap();
         assert!(start.elapsed() < Duration::from_secs(3), "waited for the background child");
         assert!(out.status.success());
+    }
+
+    #[test]
+    fn typing_a_long_text_gets_time_for_every_character() {
+        assert_eq!(step_timeout(&Action::Click { x: None, y: None, button: Button::Left, double: false }), TOOL_TIMEOUT);
+        // 2000 characters at xdotool's 12 ms per key take 24 s, past the 15 s meant for one click
+        let long = Action::Type { text: "x".repeat(2000) };
+        assert!(step_timeout(&long) >= TOOL_TIMEOUT + Duration::from_millis(24 * 2000), "{:?}", step_timeout(&long));
+        assert_eq!(step_timeout(&Action::Type { text: String::new() }), TOOL_TIMEOUT);
+        // a megabyte of text is still stopped within the cap, not after hours
+        assert_eq!(step_timeout(&Action::Type { text: "x".repeat(1 << 20) }), TYPE_MAX);
     }
 
     #[test]
