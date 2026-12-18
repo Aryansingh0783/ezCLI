@@ -85,7 +85,7 @@ export const RailSessions = {
       const word = { working: 'working', unseen: 'new reply', error: 'failed' }[dot] || (s.status === 'exited' ? 'ended' : '');
       const m = document.createElement('span');
       m.className = 'rail-session-meta' + (dot === 'unseen' ? ' attn' : '');
-      m.textContent = word;
+      m.textContent = word || relTime(s.lastOutputAt || s.startedAt);
       row.append(d, t, m, x);
       this.box.append(row);
     }
@@ -182,8 +182,15 @@ const railRefreshAll = () => {
   let changed = false;
   for (const s of state.sessions) if (railChanged(s)) changed = true;
   if (railSeen.size > state.sessions.length) for (const id of railSeen.keys()) if (!state.sessions.some((s) => s.id === id)) railSeen.delete(id);
+  // ages ("5m", "2h") move on their own: redraw when any row's text would change
+  const ages = state.sessions.map((s) => relTime(s.lastOutputAt || s.startedAt)).join('|');
+  if (ages !== railAges) {
+    railAges = ages;
+    changed = true;
+  }
   if (changed) RailSessions.render();
 };
+let railAges = '';
 hooks.output.push(railRefreshOne);
 hooks.idle.push(railRefreshOne);
 hooks.boot.push(() => everyWhileVisible(railRefreshAll, 1000));
@@ -528,3 +535,10 @@ const ComposerMore = {
   }
 };
 hooks.boot.push(() => ComposerMore.mount());
+
+/** Compact age for the sidebar rows: "now", "5m", "2h", "3d". Empty when the time is unknown. */
+function relTime(at) {
+  if (!at) return '';
+  const m = Math.max(0, Math.floor((Date.now() - at) / 60000));
+  return m < 1 ? 'now' : m < 60 ? `${m}m` : m < 1440 ? `${Math.floor(m / 60)}h` : `${Math.floor(m / 1440)}d`;
+}
