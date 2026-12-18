@@ -101,3 +101,7 @@
   .mrow { flex-wrap: wrap; }
   .msetup { flex-wrap: wrap; }
 }
+
+/* Uncensored tab: the kind-of-model picker */
+.mpresets { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.mpreset.on { border-color: var(--brand); color: var(--brand); }

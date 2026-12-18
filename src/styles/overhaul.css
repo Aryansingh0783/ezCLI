@@ -195,3 +195,21 @@
 :root:root:root .cm-tools > summary::before { content: '>'; width: auto; height: auto; border: 0; transform: none; opacity: 1; color: var(--brand); font-weight: 700; }
 :root:root:root .cm-tools[open] > summary::before { content: 'v'; transform: none; }
 :root:root:root .cm-tools > summary:hover { border-color: var(--brand); }
+
+/* ---- home layout: one tidy, left-aligned run-config row; left-aligned starters */
+:root:root:root[data-layout] .home .composer-row.runconfig { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 6px 8px; }
+:root:root:root[data-layout] .home .pill-group { display: flex; flex: 1 1 auto; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 6px; order: 0; min-width: 0; }
+:root:root:root[data-layout] .home .pill-pick { flex: 0 0 auto; align-items: center; min-height: 28px; max-width: none; border: 1px solid var(--o-line-strong); border-radius: var(--o-r); padding: 0 10px; background: transparent; }
+:root:root:root[data-layout] .home #homeMode, :root:root:root[data-layout] .home #homeAgent { margin: 0 !important; }
+:root:root:root[data-layout] .home .composer-tools { margin-left: auto !important; order: 1; }
+:root:root:root[data-layout] .home .dash-promo, :root:root:root[data-layout] .home .dash-promo-body { text-align: left; align-items: flex-start; justify-content: flex-start; }
+:root:root:root[data-layout] .home .suggested-prompts { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin: 0; padding: 0; }
+:root:root:root[data-layout] .home .pill-group { gap: 4px; }
+:root:root:root[data-layout] .home .pill-pick { padding: 0 7px; }
+:root:root:root[data-layout] .home .composer-row.runconfig { gap: 6px 4px; }
+:root:root:root[data-layout] .home .home-starters { justify-content: flex-start; margin-top: 10px; }
+:root:root:root .mpreset.on { border-color: var(--brand) !important; color: var(--brand) !important; }
+/* long model names ellipsize inside the composer instead of overflowing; narrow composers wrap despite later.css's nowrap */
+:root:root:root[data-layout] .home .composer-row.runconfig { flex-wrap: wrap !important; }
+:root:root:root[data-layout] .home .pill-pick { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+:root:root:root[data-layout] .home .pill-pick .pill-val { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

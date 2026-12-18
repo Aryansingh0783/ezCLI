@@ -70,7 +70,7 @@ for (const palette of PALETTES) {
       await openScreen(page, btn, dialog);
       await shot(page, name);
       if (name === 'models') {
-        for (const tab of ['mine', 'lmstudio']) {
+        for (const tab of ['mine', 'lmstudio', 'uncensored']) {
           await page.click(`[data-tab="${tab}"]`);
           await page.waitForTimeout(250);
           await shot(page, `models-${tab}`);
