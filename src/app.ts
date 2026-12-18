@@ -834,6 +834,7 @@ function renameSpace(sp) {
   savePrefs();
   renderSpaces();
   renderHome();
+  if (active()) renderHead();
 }
 
 /* ------------------------------------------------------------------- tabs */
@@ -886,6 +887,18 @@ export function renderTabs() {
 function updateTabMeta(s) {
   const el = $('tabs').querySelector(`[data-meta="${s.id}"]`);
   if (el) el.innerHTML = tabMeta(s);
+  if (s === active()) renderComposerStatus(s);
+}
+
+/** The "backend · model · state" line under the session composer. */
+function renderComposerStatus(s) {
+  const st = document.getElementById('composerStatus');
+  if (!st) return;
+  const a = agent(s.agentId);
+  const model = a ? modelLabel(a, s.modelId) : '';
+  const stateLabel =
+    s.status === 'starting' ? 'Starting' : s.status === 'running' ? (s.working ? 'Working' : 'Ready') : s.status === 'exited' ? 'Exited' : s.status === 'parked' ? 'Parked' : 'Stopped';
+  st.textContent = [a ? a.label : '', model, stateLabel].filter(Boolean).join(' · ');
 }
 
 /** Extra tab-menu entries contributed by feature modules. */
@@ -1185,6 +1198,7 @@ export async function launch(s) {
   const ptyId = `p${WINDOW_PARAMS.get('window') || 1}-${++state.seq}`;
   s.ptyId = ptyId;
   s.status = 'starting';
+  if (s === active()) renderHead();
   s.startedAt = Date.now();
   s.exitCode = null;
 
@@ -1773,6 +1787,9 @@ export function renderHead() {
   const dot = sessionDot(s);
   $('headStatus').innerHTML = `<span class="status-dot ${dot}"></span>`;
   $('headTitle').textContent = `${s.title}`;
+  const sp = space(s.spaceId);
+  renderComposerStatus(s);
+  $('headCrumb').textContent = sp ? `${sp.name || sp.path} /` : '';
 
   const agentEl = $('headAgent');
   if (agentEl) {

@@ -164,3 +164,20 @@
 :root:root:root[data-layout] .term-hosts, :root:root:root[data-layout] .terminal-panel, :root:root:root[data-layout] .term-hosts > * { border-radius: var(--o-r) !important; }
 :root:root:root .rail :is(.rail-btn, .rail-label, .rail-session-title, .rail-search-btn, .rail-search-btn span, .rail-add, .acct-name, #railNew span) { color: var(--text) !important; }
 :root:root:root .rail .rail-session-meta, :root:root:root .rail :is(.acct-sub, .acct-plan) { color: var(--muted) !important; }
+
+/* ---- terminal chrome: breadcrumb, composer status line, dialog hint footers */
+:root:root:root[data-layout] .session-head > .head-crumb { opacity: 1 !important; }
+:root:root:root .head-crumb { color: var(--muted); font-size: 12.5px; margin-right: -4px; white-space: nowrap; flex: none; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+:root:root:root .head-crumb:empty { display: none; }
+:root:root:root .composer-status { padding: 6px 2px 0; font-size: 11.5px; color: var(--muted); letter-spacing: 0.02em; }
+:root:root:root .composer-status::before { content: '■ '; color: var(--brand); }
+:root:root:root .composer-status:empty { display: none; }
+:root:root:root dialog.sheet::after {
+  content: 'esc close'; display: block; position: sticky; bottom: 0;
+  padding: 8px 16px; border-top: 1px solid var(--o-line); background: var(--bg); color: var(--muted);
+  font-size: 11px; letter-spacing: 0.04em; text-align: right;
+}
+:root:root:root #settingsSheet::after { content: 'esc close  ·  ↑/↓ scroll  ·  changes save automatically'; }
+:root:root:root .models-sheet::after { content: 'esc close  ·  ↑/↓ scroll'; }
+:root:root:root #confirmSheet::after { content: 'esc cancel  ·  tab switch  ·  enter pick'; }
+:root:root:root #onboardingSheet::after { content: none; display: none; }
