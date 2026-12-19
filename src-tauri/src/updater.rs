@@ -11,7 +11,9 @@ use sha2::{Digest, Sha256};
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
-const LATEST_URL: &str = "https://api.github.com/repos/Aryansingh0783/ezCLI/releases/latest";
+/// The repository was renamed from ezCLI to Loop; GitHub redirects the old name, but release asset URLs now
+/// carry the new one.
+const LATEST_URL: &str = "https://api.github.com/repos/Aryansingh0783/Loop/releases/latest";
 const MAX_INSTALLER_BYTES: u64 = 300 * 1024 * 1024;
 
 #[derive(Deserialize)]
@@ -156,7 +158,9 @@ pub fn check() -> Result<UpdateInfo, String> {
 /// Only GitHub release downloads are accepted, so the webview cannot turn
 /// this command into a general downloader.
 fn trusted(url: &str) -> bool {
-    url.starts_with("https://github.com/Aryansingh0783/ezCLI/releases/download/")
+    ["https://github.com/Aryansingh0783/Loop/releases/download/", "https://github.com/Aryansingh0783/ezCLI/releases/download/"]
+        .iter()
+        .any(|p| url.starts_with(p))
 }
 
 /// Download the installer and its checksum, verify, and return the local path.
@@ -246,6 +250,8 @@ mod tests {
     #[test]
     fn downloads_are_limited_to_this_repo() {
         assert!(trusted("https://github.com/Aryansingh0783/ezCLI/releases/download/v1/x.msi"));
+        assert!(trusted("https://github.com/Aryansingh0783/Loop/releases/download/v1/x.msi"));
+        assert!(!trusted("https://github.com/Aryansingh0783/Loopy/releases/download/v1/x.msi"));
         assert!(!trusted("https://evil.example/ezCLI.msi"));
         assert!(!trusted("https://github.com/someone/else/releases/download/v1/x.msi"));
         assert!(download("https://evil.example/a.msi", "https://evil.example/a.sha256", "a.msi").is_err());
