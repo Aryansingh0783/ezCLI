@@ -6,10 +6,10 @@
 #
 # To bump for a new release: update pkgver, reset pkgrel to 1, and replace
 # sha256sums with the value from the matching
-# ezCLI_<version>_amd64.deb.sha256 asset on the release page. Then run
+# Loop_<version>_amd64.deb.sha256 asset on the release page. Then run
 # `makepkg --printsrcinfo > .SRCINFO` again before publishing.
 pkgname=ezcli-bin
-pkgver=5.15.17
+pkgver=5.16.0
 pkgrel=1
 pkgdesc="A desktop window for coding CLIs: Claude Code, Codex, OpenCode, Gemini, Ollama and more"
 arch=('x86_64')
@@ -24,21 +24,21 @@ provides=('ezcli')
 conflicts=('ezcli')
 options=('!strip' '!debug')  # the upstream binary is already stripped
 source=(
-  "https://github.com/Aryansingh0783/ezCLI/releases/download/v${pkgver}/ezCLI_${pkgver}_amd64.deb"
+  "https://github.com/Aryansingh0783/ezCLI/releases/download/v${pkgver}/Loop_${pkgver}_amd64.deb"
   "LICENSE::https://raw.githubusercontent.com/Aryansingh0783/ezCLI/v${pkgver}/LICENSE"
 )
 sha256sums=(
-  'e1a7b25edad1d10d7b74cedb2c8b178efa06e02d5e9b0ecdbf7cc5ebb051b2f6'
+  '78187c6dbfbba0534f0c40223f2dec8f78f31c77e871ef525b6b6f1db0fa5743'
   '5e5d3e0401dec4d090df4e2e337f3c4c353786298d2b32e5ec1d8d210935c4d9'
 )
 # .deb is an ar archive of nested tarballs; makepkg has no built-in
 # extraction for that shape, and this says so explicitly rather than rely
 # on that absence.
-noextract=("ezCLI_${pkgver}_amd64.deb")
+noextract=("Loop_${pkgver}_amd64.deb")
 
 package() {
   cd "$srcdir"
-  ar x "ezCLI_${pkgver}_amd64.deb" control.tar.gz data.tar.gz debian-binary
+  ar x "Loop_${pkgver}_amd64.deb" control.tar.gz data.tar.gz debian-binary
   tar -xf data.tar.gz -C "$pkgdir"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
