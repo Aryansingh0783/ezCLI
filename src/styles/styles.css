@@ -2253,3 +2253,12 @@ body.resizing-pane .xterm {
     grid-template-columns: 1fr;
   }
 }
+
+/* Settings → Hermes Agent setup guide */
+.hermes-guide-status { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 10px; }
+.hermes-guide-state { flex: 1; min-width: 180px; }
+.hermes-guide-state[data-ready] { color: var(--ok, #3fb950); }
+.hermes-guide-steps { margin: 0; padding-left: 20px; display: grid; gap: 10px; line-height: 1.5; }
+.hermes-guide-steps ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 8px; }
+.hermes-guide-cmd { display: flex; align-items: center; gap: 8px; margin-top: 4px; min-width: 0; }
+.hermes-guide-cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; padding: 4px 8px; border-radius: 6px; background: var(--bg-2, rgba(127,127,127,.12)); }

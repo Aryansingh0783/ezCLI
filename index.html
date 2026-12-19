@@ -395,6 +395,27 @@
           <button class="btn" id="reloadAgents">Reload agents</button>
         </div>
       </div>
+      <div class="settings-section" id="hermesGuide">
+        <h3>Hermes Agent</h3>
+        <p class="note">Nous Research's open-source coding agent, and Loop's default. It is free: it runs on a model on this PC, or on a provider you connect.</p>
+        <div class="hermes-guide-status">
+          <span class="hermes-guide-state" id="hermesGuideState" role="status">Checking…</span>
+          <button class="btn primary" id="hermesAdd">Add Hermes Agent</button>
+        </div>
+        <ol class="hermes-guide-steps">
+          <li><strong>Add it.</strong> The button above installs Hermes with its official installer and adds it to your agents. No terminal needed.</li>
+          <li><strong>Pick a model.</strong> Open the model menu at the top right of the composer:
+            <ul>
+              <li><strong>On this PC:</strong> models that Ollama or LM Studio serve show up there. Start one of those apps first.</li>
+              <li><strong>llama.cpp:</strong> start a server, then choose <em>llama.cpp server</em>. Hermes needs at least a 64k context.
+                <span class="hermes-guide-cmd"><code>llama-server --jinja -c 65536 -m &lt;model.gguf&gt; --port 8080</code><button class="btn quiet" data-copy-cmd="llama-server --jinja -c 65536 -m &lt;model.gguf&gt; --port 8080">Copy</button></span></li>
+              <li><strong>A cloud provider</strong> (OpenRouter, Nous Portal, Anthropic, OpenAI…): run this once in a terminal, then choose <em>Hermes default</em>. Keys stay in <code>~/.hermes/.env</code>, and the provider bills you directly.
+                <span class="hermes-guide-cmd"><code>hermes model</code><button class="btn quiet" data-copy-cmd="hermes model">Copy</button></span></li>
+            </ul></li>
+          <li><strong>Chat.</strong> Start a new chat and type. Hermes works in the chat's folder. <em>Continue</em> reopens your last Hermes session, and <em>Worktree</em> keeps its changes in a separate git worktree.</li>
+        </ol>
+        <p class="muted">Replies cut off on a local model? Its context is probably under 64k.</p>
+      </div>
       <div class="settings-section">
         <h3>PC control</h3>
         <p class="note">Lets Claude Code, Codex, OpenCode, Gemini and Antigravity see your screen and use the mouse and keyboard once you turn it on for a session, and lets a local model list folders, read files and run commands, each one only after you click Run. This test checks that this computer can do it. It takes one screenshot and sends no click or keystroke.</p>
