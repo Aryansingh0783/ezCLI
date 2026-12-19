@@ -3,6 +3,7 @@
  * every listener stays attached. Outside the Hermes palettes both groups are `display: contents`,
  * which leaves the one-column sidebar exactly as it was. */
 import { hooks } from '../app';
+import { RailSessions, chatsOnly } from './calm';
 
 /** Global destinations (Brain, Models, Settings, …) and the account go to the rail; everything else
  *  (New chat, search, projects, sessions, Open folder) stays in the chat sidebar. */
@@ -32,4 +33,16 @@ function mount() {
   }).observe(rail, { childList: true });
 }
 
-hooks.boot.push(mount);
+/** The chat list and the search box follow the palette: every chat in the Hermes look, the active
+ *  folder's sessions otherwise. */
+function syncChats() {
+  const all = chatsOnly();
+  const search = document.querySelector('.rail-search-in');
+  if (search instanceof HTMLInputElement) search.placeholder = all ? 'Search chats' : 'Search this project';
+  RailSessions.render();
+}
+
+hooks.boot.push(mount, () => {
+  syncChats();
+  new MutationObserver(syncChats).observe(document.documentElement, { attributes: true, attributeFilter: ['data-palette'] });
+});

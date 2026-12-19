@@ -7,6 +7,10 @@ import { everyWhileVisible } from '../core/timers';
 
 export const dotsHtml = '<span class="cdots" aria-hidden="true"><i></i><i></i><i></i></span>';
 
+/** Hermes Desktop lists chats, not folders: in the Hermes look the sidebar shows every session, whatever
+ *  folder it runs in, and the folder rows are hidden. */
+export const chatsOnly = () => (document.documentElement.dataset.palette || '').startsWith('hermes');
+
 export const RailSessions = {
   box: null,
   query: '',
@@ -38,7 +42,8 @@ export const RailSessions = {
   render() {
     if (!this.box) return;
     const q = this.query.trim().toLowerCase();
-    let list = spaceSessions().slice().reverse();
+    const all = chatsOnly();
+    let list = (all ? state.sessions : spaceSessions()).slice().reverse();
     list = q ? list.filter((s) => (s.title || '').toLowerCase().includes(q)) : list.filter((s, i) => i < 12 || s.unseen || s.id === state.activeId);
     const earlier = this.earlier(list);
     this.box.hidden = list.length === 0 && earlier.length === 0 && !q;
@@ -47,14 +52,14 @@ export const RailSessions = {
     if (q && !list.length && !earlier.length) {
       const none = document.createElement('p');
       none.className = 'rail-none';
-      none.textContent = `Nothing in this project matches "${this.query.trim()}".`;
+      none.textContent = `Nothing ${all ? 'in your chats' : 'in this project'} matches "${this.query.trim()}".`;
       this.box.append(none);
       return;
     }
     if (list.length) {
       const head = document.createElement('div');
       head.className = 'rail-sessions-head';
-      head.textContent = 'Recents';
+      head.textContent = all ? 'Chats' : 'Recents';
       this.box.append(head);
     }
     for (const s of list) {
@@ -122,16 +127,17 @@ export const RailSessions = {
   earlier(live) {
     if (typeof late.Sessions === 'undefined' || !late.Sessions.recentSaved) return [];
     const sp = space();
-    if (!sp) return [];
-    const root = sp.path.toLowerCase().replace(/[\\/]+$/, '');
+    const all = chatsOnly();
+    if (!sp && !all) return [];
+    const root = all ? '' : sp.path.toLowerCase().replace(/[\\/]+$/, '');
     const open = new Set(live.map((s) => (s.title || '').toLowerCase()));
     const pinned = new Set(prefs.pinnedSessions || []);
     const q = this.query.trim().toLowerCase();
-    const here = late.Sessions.recentSaved().filter((m) => m.title && (!q || m.title.toLowerCase().includes(q)) && m.cwd && m.cwd.toLowerCase().replace(/[\\/]+$/, '').startsWith(root) && !open.has(m.title.toLowerCase()));
+    const here = late.Sessions.recentSaved().filter((m) => m.title && (!q || m.title.toLowerCase().includes(q)) && (all || (m.cwd && m.cwd.toLowerCase().replace(/[\\/]+$/, '').startsWith(root))) && !open.has(m.title.toLowerCase()));
     const seen = new Set();
     const uniq = here.filter((m) => (seen.has(m.title) ? false : seen.add(m.title)));
     return [...uniq.filter((m) => pinned.has(m.id)), ...uniq.filter((m) => !pinned.has(m.id))]
-      .slice(0, q ? 30 : 6);
+      .slice(0, q ? 30 : all ? 20 : 6);
   }
 };
 

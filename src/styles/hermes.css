@@ -493,3 +493,69 @@
 :root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-card :is(.term-pref-row, .stepper) > span:first-child {
   font-size: 15px; font-weight: 500; color: var(--text);
 }
+
+/* ------------------------------------------------- closer to Hermes Desktop */
+/* Chats, not folders: the sidebar lists every chat (features/calm.ts), so the folder rows, the folder
+ * picker under the home composer and the folder crumbs are hidden. New chats still run in the last folder. */
+:root:root:root[data-palette^='hermes'][data-layout] :is(#spaces, #spaceAdd, #homeProject, #headCrumb, #stCwd) { display: none !important; }
+
+/* Search sits beside the wordmark as an icon, and opens into a field under New chat. */
+:root:root:root[data-palette^='hermes'][data-layout] .rail-panel { position: relative; padding-top: 22px; }
+:root:root:root[data-palette^='hermes'][data-layout] .rail-wordmark { padding: 0 48px 20px 4px; }
+:root:root:root[data-palette^='hermes'][data-layout] .rail-wordmark-name { font-size: 34px; }
+:root:root:root[data-palette^='hermes'][data-layout] .rail-search:not(.open) { position: absolute; top: 24px; right: 14px; }
+:root:root:root[data-palette^='hermes'][data-layout] .rail-search:not(.open) .rail-search-btn {
+  width: 34px; height: 34px; min-height: 34px; padding: 0; justify-content: center; background: var(--h-ink-5);
+}
+:root:root:root[data-palette^='hermes'][data-layout] .rail-search:not(.open) .rail-search-btn > span { display: none; }
+:root:root:root[data-palette^='hermes'][data-layout] .rail-new { margin-bottom: 14px; }
+
+/* Chat rows: a status dot, the title in medium weight and the time on the right, 44px tall. */
+:root:root:root[data-palette^='hermes'][data-layout] .rail-panel .rail-session { min-height: 44px; padding: 10px 14px 10px 18px; gap: 12px; }
+:root:root:root[data-palette^='hermes'][data-layout] .rail-panel .rail-session-title { font-weight: 500; font-size: 14.5px; }
+:root:root:root[data-palette^='hermes'][data-layout] .rail-panel .rail-session-meta { font-size: 13px; color: var(--muted); }
+:root:root:root[data-palette^='hermes'][data-layout] .rail-sessions-head { font-size: 14.5px; padding: 6px 12px 8px; }
+
+/* The rail: destinations on top, then Settings and the small links at its foot, as in Hermes. */
+:root:root:root[data-palette^='hermes'][data-layout] .rail-icons::before { content: ''; order: 1; flex: 1 1 auto; }
+:root:root:root[data-palette^='hermes'][data-layout] .rail-icons > .rail-foot { order: 2; margin-top: 0 !important; }
+:root:root:root[data-palette^='hermes'][data-layout] .rail-icons > #settingsBtn { order: 3; }
+
+/* The stage: a deep navy field lit from above, no outlined terminal box, no header rule. */
+:root:root:root[data-palette='hermes'] .main {
+  background: radial-gradient(120% 70% at 60% -10%, #16164a 0%, transparent 60%), var(--h-stage);
+}
+:root:root:root[data-palette^='hermes'][data-layout] :is(.terminal-panel, .term-hosts, .term-host, .term-wrap) {
+  border: 0 !important; box-shadow: none !important; background: transparent !important;
+}
+:root:root:root[data-palette^='hermes'][data-layout] .session-head { border-bottom: 0; }
+
+/* The composer as Hermes draws it: a chat glyph top left, the model top right, the message under them,
+ * the tools along the floor and a plain-text Send. */
+:root:root:root[data-palette^='hermes'][data-layout] :is(#homeComposer, #ptyComposer) { padding-top: 50px !important; }
+:root:root:root[data-palette^='hermes'][data-layout] :is(#homeComposer, #ptyComposer)::before {
+  content: ''; position: absolute; top: 18px; left: 18px; width: 18px; height: 18px; background: var(--muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H9l-5 4z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H9l-5 4z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+:root:root:root[data-palette^='hermes'][data-layout] #homeModel,
+:root:root:root[data-palette^='hermes'][data-layout] #ptyRight {
+  position: absolute; top: 12px; right: 14px; background: transparent; max-width: 45%;
+}
+:root:root:root[data-palette^='hermes'][data-layout] #homeModel .pill-cap { display: none; }
+:root:root:root[data-palette^='hermes'][data-layout] #homeModel:hover { background: var(--h-ink-7); }
+:root:root:root[data-palette^='hermes'][data-layout] .send-btn {
+  width: auto !important; min-width: 0; padding: 0 12px !important; height: 32px; background: transparent !important;
+  color: var(--text) !important; font: 600 15px/1 var(--h-sans);
+}
+:root:root:root[data-palette^='hermes'][data-layout] .send-btn > svg { display: none; }
+:root:root:root[data-palette^='hermes'][data-layout] .send-btn::after { content: 'Send'; }
+:root:root:root[data-palette^='hermes'][data-layout] #homeSend::after { content: 'Start'; }
+:root:root:root[data-palette^='hermes'][data-layout] .send-btn:hover:not(:disabled) { background: var(--h-ink-7) !important; }
+:root:root:root[data-palette^='hermes'][data-layout] .send-key { display: none; }
+:root:root:root[data-palette^='hermes'][data-layout] #ptyComposer :is(.chip, .web-btn, .composer-mode, .composer-more) { background: transparent !important; color: var(--muted); }
+:root:root:root[data-palette^='hermes'][data-layout] .home .dash-hero #homeComposer::before { display: block !important; opacity: 1 !important; }
+:root:root:root[data-palette^='hermes'][data-layout] #ptyComposer #ptyMeta {
+  background: transparent !important; font-family: var(--h-mono); font-size: 12px; color: var(--text);
+}
+:root:root:root[data-palette^='hermes'][data-layout] #ptyComposer #ptyMeta:hover { background: var(--h-ink-7) !important; }
