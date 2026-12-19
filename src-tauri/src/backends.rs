@@ -94,6 +94,7 @@ pub fn detect(agent_defs: &[AgentDef]) -> BackendReport {
 
     let ids: Vec<(String, String)> = agent_defs.iter().map(|a| (a.id.clone(), a.vendor.clone())).collect();
     let ready = Ready {
+        hermes: agents::resolve_command("hermes").is_some(),
         claude: claude_cli && (claude_signin || anthropic_key),
         openai: (codex_cli && (codex_signin || openai_key)) || (chatgpt_cli && openai_key),
     };
@@ -118,6 +119,8 @@ pub fn detect(agent_defs: &[AgentDef]) -> BackendReport {
 
 #[derive(Clone, Copy)]
 struct Ready {
+    /// Hermes Agent is installed. It is ezCLI's default agent, so it comes first whenever it is there.
+    hermes: bool,
     claude: bool,
     openai: bool,
 }
@@ -129,6 +132,11 @@ fn recommend(agent_ids: &[(String, String)], ready: Ready, free_ready: &[String]
             .find(|(_, v)| v.eq_ignore_ascii_case(vendor))
             .map(|(id, _)| id.clone())
     };
+    if ready.hermes {
+        if let Some(id) = find("nous") {
+            return (Some(id), "Hermes Agent is installed.".into());
+        }
+    }
     if ready.claude {
         if let Some(id) = find("claude") {
             return (Some(id), "Claude Code is installed and signed in.".into());
@@ -165,20 +173,20 @@ mod tests {
 
     #[test]
     fn recommends_claude_before_openai() {
-        let (id, _) = recommend(&agents(), Ready { claude: true, openai: true }, &free());
+        let (id, _) = recommend(&agents(), Ready { hermes: false, claude: true, openai: true }, &free());
         assert_eq!(id.as_deref(), Some("claude-code"));
     }
 
     #[test]
     fn recommends_openai_when_only_openai_is_ready() {
-        let (id, _) = recommend(&agents(), Ready { claude: false, openai: true }, &free());
+        let (id, _) = recommend(&agents(), Ready { hermes: false, claude: false, openai: true }, &free());
         assert_eq!(id.as_deref(), Some("codex"));
     }
 
     #[test]
     fn free_user_lands_on_a_free_agent() {
         // e.g. `claude` installed but no paid sign-in: must not pick Claude Code.
-        let (id, why) = recommend(&agents(), Ready { claude: false, openai: false }, &free());
+        let (id, why) = recommend(&agents(), Ready { hermes: false, claude: false, openai: false }, &free());
         assert_eq!(id.as_deref(), Some("opencode"));
         assert!(why.contains("free"));
     }
@@ -186,14 +194,25 @@ mod tests {
     #[test]
     fn antigravity_can_be_the_free_personal_google_route() {
         let free = vec!["antigravity".into()];
-        let (id, why) = recommend(&agents(), Ready { claude: false, openai: false }, &free);
+        let (id, why) = recommend(&agents(), Ready { hermes: false, claude: false, openai: false }, &free);
         assert_eq!(id.as_deref(), Some("antigravity"));
         assert!(why.contains("free"));
     }
 
     #[test]
+    fn hermes_comes_first_when_installed() {
+        let mut ids = agents();
+        ids.push(("hermes".into(), "nous".into()));
+        let (id, _) = recommend(&ids, Ready { hermes: true, claude: true, openai: true }, &free());
+        assert_eq!(id.as_deref(), Some("hermes"));
+        // installed but missing from agents.json: fall through to the next ready agent
+        let (id, _) = recommend(&agents(), Ready { hermes: true, claude: true, openai: false }, &free());
+        assert_eq!(id.as_deref(), Some("claude-code"));
+    }
+
+    #[test]
     fn recommends_nothing_when_no_backend_is_ready() {
-        let (id, _) = recommend(&agents(), Ready { claude: false, openai: false }, &[]);
+        let (id, _) = recommend(&agents(), Ready { hermes: false, claude: false, openai: false }, &[]);
         assert_eq!(id, None);
     }
 }

@@ -2,6 +2,83 @@
   "_comment": "Edit this file to change which CLIs the GUI can launch. 'command' is resolved on PATH. Restart the server after editing.",
   "agents": [
     {
+      "id": "hermes",
+      "label": "Hermes Agent",
+      "vendor": "nous",
+      "icon": "spark",
+      "command": "hermes",
+      "install": "irm https://hermes-agent.nousresearch.com/install.ps1 | iex",
+      "tier": "free",
+      "_tier_note": "Nous Research's open-source agent (MIT) and ezCLI's default. It is free to run: point it at a model on this PC (Ollama or LM Studio, listed in its Model menu) or at a provider you set up with `hermes model` (OpenRouter, Nous Portal, Anthropic, OpenAI and others; keys live in ~/.hermes/.env). For a llama.cpp model, run `llama-server --jinja -c 65536 -m <file> --port 8080` and choose \"llama.cpp server\": Hermes needs at least a 64k context.",
+      "args": [
+        "chat"
+      ],
+      "modes": [
+        {
+          "id": "default",
+          "label": "Chat",
+          "args": []
+        },
+        {
+          "id": "continue",
+          "label": "Continue",
+          "args": [
+            "--continue"
+          ],
+          "resumesSession": true
+        },
+        {
+          "id": "worktree",
+          "label": "Worktree",
+          "args": [
+            "--worktree"
+          ]
+        }
+      ],
+      "models": [
+        {
+          "id": "default",
+          "label": "Hermes default (hermes model)",
+          "args": []
+        },
+        {
+          "id": "llamacpp-server",
+          "label": "llama.cpp server (localhost:8080)",
+          "args": [
+            "--provider",
+            "custom",
+            "--base-url",
+            "http://127.0.0.1:8080/v1",
+            "--api-key",
+            "llama",
+            "-m",
+            "local"
+          ]
+        }
+      ],
+      "_modelsFrom_note": "The Model menu adds the models Ollama (`ollama list`) and LM Studio (`lms ls`) already serve on this PC, launched through Hermes' custom provider at Ollama's local endpoint or its lmstudio provider.",
+      "modelsFrom": {
+        "args": [],
+        "catalog": "hermes-local"
+      },
+      "modelPricing": {
+        "default": "free",
+        "note": "Local models run on your PC, so they are free. A cloud provider you configure in Hermes bills you directly."
+      },
+      "imageTransport": "none",
+      "mcp": "none",
+      "headless": {
+        "args": [
+          "--oneshot",
+          "-Q",
+          "--source",
+          "tool"
+        ],
+        "input": "file",
+        "fileFlag": "--query-file"
+      }
+    },
+    {
       "id": "claude-code",
       "label": "Claude Code",
       "vendor": "claude",

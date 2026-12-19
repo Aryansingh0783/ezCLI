@@ -158,7 +158,12 @@ const Plus = {
 
   openSettings(scrollToId) {
     $('settingsBtn').click();
-    requestAnimationFrame(() => $(scrollToId) && $(scrollToId).scrollIntoView({ block: 'center' }));
+    requestAnimationFrame(() => {
+      const el = $(scrollToId);
+      // a paged settings window first opens the page that holds it (features/calm.ts SettingsNav)
+      el?.dispatchEvent(new CustomEvent('ezcli:reveal', { bubbles: true }));
+      el?.scrollIntoView({ block: 'center' });
+    });
   },
 
   open(anchor, target) {

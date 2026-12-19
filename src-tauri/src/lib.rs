@@ -778,6 +778,33 @@ async fn agent_models(agent_id: String, folders: Option<Vec<String>>, state: Sta
         state.catalogs.lock_ok().insert(agent_id, ids.clone());
         return Ok(ids);
     }
+    let is_hermes_local = state
+        .agents
+        .lock_ok()
+        .iter()
+        .find(|x| x.id == agent_id)
+        .and_then(|a| a.models_from.as_ref())
+        .is_some_and(|f| f.catalog.as_deref() == Some(agents::HERMES_LOCAL_CATALOG));
+    if is_hermes_local {
+        // Hermes runs the models Ollama and LM Studio already serve on this PC. Either may be missing; the list is
+        // then simply shorter, and Hermes' own configured model stays available as the default.
+        let ids = tauri::async_runtime::spawn_blocking(|| {
+            let list = |cmd: &str, args: &[&str], parse: fn(&str) -> Vec<String>| {
+                agents::resolve_command(cmd)
+                    .and_then(|r| run_catalog(&r, &args.iter().map(|a| a.to_string()).collect::<Vec<_>>()).ok())
+                    .map(|out| parse(&out))
+                    .unwrap_or_default()
+            };
+            agents::hermes_local_ids(
+                list("ollama", &["list"], agents::parse_ollama_catalog),
+                list("lms", &["ls"], agents::parse_lmstudio_catalog),
+            )
+        })
+        .await
+        .map_err(|e| e.to_string())?;
+        state.catalogs.lock_ok().insert(agent_id, ids.clone());
+        return Ok(ids);
+    }
     let (resolved, args, from, pricing) = {
         let agents_g = state.agents.lock_ok();
         let a = agents_g

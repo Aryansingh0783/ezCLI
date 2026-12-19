@@ -30,9 +30,9 @@ export { Usage, isContinuationMode, freshModeId, modelSwitchPlan };
 
 export const PREFS_KEY = 'ezcli.v2';
 const DEFAULT_PREFS = {
-  theme: 'light',
-  palette: 'claude',
-  accent: 'coral',
+  theme: 'dark',
+  palette: 'hermes',
+  accent: 'hermes',
   calm: true,
   termFont: 'jetbrains',
   termLine: 'comfortable',
@@ -57,6 +57,7 @@ const DEFAULT_PREFS = {
   // First-run detection is informative, not a gate. We persist dismissal too
   // so experienced users are never shown the wizard repeatedly.
   onboarded: false,
+  hermesLook: false,
   picks: {},
   openTarget: null,
   closed: [],
@@ -83,6 +84,17 @@ function loadPrefs() {
   }
 }
 export const prefs = loadPrefs();
+// The Hermes look is the default. A window that saved another look before it shipped switches once;
+// Settings > Theme still offers every other palette.
+if (!prefs.hermesLook) {
+  prefs.hermesLook = true;
+  if (!String(prefs.palette || '').startsWith('hermes')) {
+    prefs.theme = 'dark';
+    prefs.palette = 'hermes';
+    prefs.accent = 'hermes';
+  }
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* storage unavailable */ }
+}
 let saveTimer = 0;
 export function savePrefs() {
   clearTimeout(saveTimer);
@@ -300,13 +312,13 @@ export const resolvedTheme = () => (prefs.theme === 'system' ? (systemDark.match
 /** Palettes are either light or dark. The Light / Dark / Match system switch is a mode, and a
  *  palette from the other mode would leave light text on a white window (or the reverse), so
  *  the matching palette is used instead. The saved choice is kept and returns with its mode. */
-const DARK_PALETTES = new Set(['midnight', 'nebula', 'ocean', 'claude-dark']);
+const DARK_PALETTES = new Set(['midnight', 'nebula', 'ocean', 'claude-dark', 'hermes']);
 function effectivePalette() {
-  const p = prefs.palette || 'claude';
+  const p = prefs.palette || 'hermes';
   const dark = DARK_PALETTES.has(p);
   const t = resolvedTheme();
-  if (t === 'dark' && !dark) return p === 'claude' ? 'claude-dark' : 'midnight';
-  if (t === 'light' && dark) return p === 'claude-dark' ? 'claude' : 'daylight';
+  if (t === 'dark' && !dark) return p === 'claude' ? 'claude-dark' : p === 'hermes-light' ? 'hermes' : 'midnight';
+  if (t === 'light' && dark) return p === 'claude-dark' ? 'claude' : p === 'hermes' ? 'hermes-light' : 'daylight';
   return p;
 }
 
@@ -666,6 +678,9 @@ async function boot() {
     if (!prefs.onboarded && recommended && recommended.available) {
       prefs.agentId = recommended.id;
     }
+    // Hermes Agent is the default: a first run without it still lands on it, one click from installing it.
+    const hermes = agent('hermes');
+    if (!prefs.onboarded && hermes && !hermes.available) prefs.agentId = hermes.id;
   } catch {
     state.backends = null;
   }
@@ -1077,6 +1092,10 @@ export async function createSession(agentId, opts: NewSessionOptions = {}) {
     // llama.cpp runs the model files found on this PC: offer to install it, and start this chat afterwards
     if (a.id === 'gguf' && typeof late.Models !== 'undefined') {
       late.Models.needLlama(opts.modelId);
+      return null;
+    }
+    if (a.id === 'hermes' && typeof late.Installer !== 'undefined') {
+      late.Installer.open(a.id);
       return null;
     }
     notInstalledToast(a);

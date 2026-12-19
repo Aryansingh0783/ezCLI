@@ -7,6 +7,10 @@ import { everyWhileVisible } from '../core/timers';
 
 export const dotsHtml = '<span class="cdots" aria-hidden="true"><i></i><i></i><i></i></span>';
 
+/** Hermes Desktop lists chats, not folders: in the Hermes look the sidebar shows every session, whatever
+ *  folder it runs in, and the folder rows are hidden. */
+export const chatsOnly = () => (document.documentElement.dataset.palette || '').startsWith('hermes');
+
 export const RailSessions = {
   box: null,
   query: '',
@@ -38,7 +42,8 @@ export const RailSessions = {
   render() {
     if (!this.box) return;
     const q = this.query.trim().toLowerCase();
-    let list = spaceSessions().slice().reverse();
+    const all = chatsOnly();
+    let list = (all ? state.sessions : spaceSessions()).slice().reverse();
     list = q ? list.filter((s) => (s.title || '').toLowerCase().includes(q)) : list.filter((s, i) => i < 12 || s.unseen || s.id === state.activeId);
     const earlier = this.earlier(list);
     this.box.hidden = list.length === 0 && earlier.length === 0 && !q;
@@ -47,14 +52,14 @@ export const RailSessions = {
     if (q && !list.length && !earlier.length) {
       const none = document.createElement('p');
       none.className = 'rail-none';
-      none.textContent = `Nothing in this project matches "${this.query.trim()}".`;
+      none.textContent = `Nothing ${all ? 'in your chats' : 'in this project'} matches "${this.query.trim()}".`;
       this.box.append(none);
       return;
     }
     if (list.length) {
       const head = document.createElement('div');
       head.className = 'rail-sessions-head';
-      head.textContent = 'Recents';
+      head.textContent = all ? 'Chats' : 'Recents';
       this.box.append(head);
     }
     for (const s of list) {
@@ -122,16 +127,17 @@ export const RailSessions = {
   earlier(live) {
     if (typeof late.Sessions === 'undefined' || !late.Sessions.recentSaved) return [];
     const sp = space();
-    if (!sp) return [];
-    const root = sp.path.toLowerCase().replace(/[\\/]+$/, '');
+    const all = chatsOnly();
+    if (!sp && !all) return [];
+    const root = all ? '' : sp.path.toLowerCase().replace(/[\\/]+$/, '');
     const open = new Set(live.map((s) => (s.title || '').toLowerCase()));
     const pinned = new Set(prefs.pinnedSessions || []);
     const q = this.query.trim().toLowerCase();
-    const here = late.Sessions.recentSaved().filter((m) => m.title && (!q || m.title.toLowerCase().includes(q)) && m.cwd && m.cwd.toLowerCase().replace(/[\\/]+$/, '').startsWith(root) && !open.has(m.title.toLowerCase()));
+    const here = late.Sessions.recentSaved().filter((m) => m.title && (!q || m.title.toLowerCase().includes(q)) && (all || (m.cwd && m.cwd.toLowerCase().replace(/[\\/]+$/, '').startsWith(root))) && !open.has(m.title.toLowerCase()));
     const seen = new Set();
     const uniq = here.filter((m) => (seen.has(m.title) ? false : seen.add(m.title)));
     return [...uniq.filter((m) => pinned.has(m.id)), ...uniq.filter((m) => !pinned.has(m.id))]
-      .slice(0, q ? 30 : 6);
+      .slice(0, q ? 30 : all ? 20 : 6);
   }
 };
 
@@ -374,8 +380,12 @@ hooks.boot.push(() => {
 hooks.view.push(() => ComposerMeta.render());
 hooks.tabs.push(() => ComposerMeta.render());
 
-/* Settings: a section list on the left, like a desktop app's preferences window. */
+/* Settings: a section list on the left, like a desktop app's preferences window. Under the Hermes skin it is
+ * paged like Hermes Desktop's Settings: the list picks one section, shown alone under its own title, its rows
+ * grouped in one card. Elsewhere the sections scroll past and the list follows. */
+const pagedSettings = () => String(document.documentElement.dataset.palette || '').startsWith('hermes');
 const SettingsNav = {
+  page: 0,
   build() {
     const sheet = $('settingsSheet');
     if (!sheet) return;
@@ -394,17 +404,52 @@ const SettingsNav = {
       nav.addEventListener('click', (e) => {
         const b = e.target.closest('[data-sec]');
         if (!b) return;
-        const sec = body.querySelectorAll('.settings-section')[Number(b.dataset.sec)];
+        const i = Number(b.dataset.sec);
+        if (pagedSettings()) return this.show(i);
+        const sec = body.querySelectorAll('.settings-section')[i];
         if (sec) body.scrollTo({ top: sec.offsetTop - body.offsetTop - 4, behavior: 'smooth' });
       });
       body.addEventListener('scroll', () => this.mark(), { passive: true });
+      // something outside asked to show one setting (a menu's "Knowledge graph settings…"): open its page
+      body.addEventListener('ezcli:reveal', (e) => {
+        const sec = e.target.closest && e.target.closest('.settings-section');
+        const i = [...body.querySelectorAll('.settings-section')].indexOf(sec);
+        if (i >= 0 && pagedSettings()) this.show(i);
+      });
     }
     const body = layout.querySelector('.settings-body');
     sheet.querySelectorAll(':scope > .settings-section').forEach((s) => body.append(s));
+    // each section's rows in one card (invisible outside the Hermes skin), under its title and description
+    body.querySelectorAll('.settings-section').forEach((s) => {
+      if (s.querySelector(':scope > .settings-card')) return;
+      const card = document.createElement('div');
+      card.className = 'settings-card';
+      const kids = [...s.children].filter((c) => c.tagName !== 'H3');
+      // a leading note describes the page; it stays above the card
+      if (kids[0] && kids[0].classList.contains('note') && kids.length > 1) {
+        kids[0].classList.add('settings-desc');
+        kids.shift();
+      }
+      card.append(...kids);
+      s.append(card);
+    });
     const nav = layout.querySelector('.settings-nav');
     nav.innerHTML = [...body.querySelectorAll('.settings-section')]
       .map((s, i) => `<button type="button" data-sec="${i}">${esc((s.querySelector('h3') || {}).textContent || 'Section')}</button>`)
       .join('');
+    if (pagedSettings()) this.show(this.page);
+    else {
+      body.querySelectorAll('.settings-section').forEach((s) => s.classList.remove('current'));
+      this.mark();
+    }
+  },
+  show(i) {
+    const body = document.querySelector('#settingsSheet .settings-body');
+    if (!body) return;
+    const secs = [...body.querySelectorAll('.settings-section')];
+    this.page = Math.min(Math.max(0, i), secs.length - 1);
+    secs.forEach((s, k) => s.classList.toggle('current', k === this.page));
+    body.scrollTop = 0;
     this.mark();
   },
   mark() {
@@ -412,11 +457,18 @@ const SettingsNav = {
     if (!body) return;
     const secs = [...body.querySelectorAll('.settings-section')];
     let cur = 0;
-    secs.forEach((s, i) => {
-      if (s.offsetTop - body.offsetTop - body.scrollTop <= 40) cur = i;
+    if (pagedSettings()) cur = this.page;
+    else {
+      secs.forEach((s, i) => {
+        if (s.offsetTop - body.offsetTop - body.scrollTop <= 40) cur = i;
+      });
+      if (body.scrollTop + body.clientHeight >= body.scrollHeight - 4) cur = secs.length - 1;
+    }
+    document.querySelectorAll('#settingsSheet .settings-nav [data-sec]').forEach((b, i) => {
+      b.classList.toggle('on', i === cur);
+      if (i === cur) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
     });
-    if (body.scrollTop + body.clientHeight >= body.scrollHeight - 4) cur = secs.length - 1;
-    document.querySelectorAll('#settingsSheet .settings-nav [data-sec]').forEach((b, i) => b.classList.toggle('on', i === cur));
   }
 };
 hooks.boot.push(() => {
@@ -426,6 +478,8 @@ hooks.boot.push(() => {
   new MutationObserver(() => {
     if (sheet.open) SettingsNav.build();
   }).observe(sheet, { attributes: true, attributeFilter: ['open'] });
+  // a palette switch changes paged and scrolling mode
+  new MutationObserver(() => SettingsNav.build()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-palette'] });
 });
 
 /* Home: in the calm layout the folder picker sits just under the message box, like the

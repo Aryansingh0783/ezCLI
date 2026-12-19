@@ -165,7 +165,10 @@ registerCommand({
   run: () => {
     $('settingsSheet').showModal();
     Graphify.refresh();
-    requestAnimationFrame(() => $('graphifyBuild')?.scrollIntoView({ block: 'center' }));
+    requestAnimationFrame(() => {
+      $('graphifyBuild')?.dispatchEvent(new CustomEvent('ezcli:reveal', { bubbles: true }));
+      $('graphifyBuild')?.scrollIntoView({ block: 'center' });
+    });
   }
 });
 
@@ -246,6 +249,7 @@ hooks.boot.push(() => {
     const st = await invoke('brain_status', { paths: Graphify.projectPaths() }).catch(() => null);
     if (st && st.built) return Brain.open('graph');
     $('settingsSheet').showModal();
+    $('brainStatus')?.dispatchEvent(new CustomEvent('ezcli:reveal', { bubbles: true }));
     Brain.refresh();
     toast(st && st.projects ? 'Press "Update second brain" to merge your projects.' : 'No project graphs yet. Start a session in a project folder.');
   });
