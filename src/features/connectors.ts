@@ -95,6 +95,9 @@ registerCommand({
   label: 'Connectors: add or edit an MCP server…',
   run: () => {
     $('settingsSheet').showModal();
-    requestAnimationFrame(() => $('addConnector')?.focus());
+    requestAnimationFrame(() => {
+      $('addConnector')?.dispatchEvent(new CustomEvent('ezcli:reveal', { bubbles: true }));
+      $('addConnector')?.focus();
+    });
   }
 });

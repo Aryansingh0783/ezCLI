@@ -355,3 +355,141 @@
 @media (max-width: 1023.98px) {
   :root:root:root[data-palette^='hermes'][data-layout] { --rail-w: 300px; }
 }
+
+/* ======================================================================= settings
+ * Hermes Desktop's Global Settings: a page, not a pop-up box. A side panel titled "Settings" lists the
+ * sections (40px rows, SemiBold, a quiet fill on the open one); the stage shows one section at a time in a
+ * 640px column under its Oswald Light title, its rows grouped in one lifted card with hairline dividers,
+ * 16px labels with their descriptions under them, brand-blue switches at the row end. */
+:root:not([data-palette^='hermes']) #settingsSheet .settings-card { display: contents; }
+
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet[open] {
+  display: grid; grid-template-columns: 264px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
+  box-sizing: border-box; width: min(1240px, calc(100vw - 48px)); max-width: none; height: calc(100vh - 48px); max-height: none;
+  padding: 0; overflow: hidden; border-radius: var(--h-r-panel) !important; border: 1px solid var(--h-ink-10);
+  background: linear-gradient(90deg, var(--h-sidebar) 264px, var(--h-stage) 264px);
+}
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet::after { content: none; display: none; }
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-layout { display: contents; }
+/* the panel: title, then the section rows */
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet > h2 {
+  grid-column: 1; grid-row: 1; margin: 0; padding: 30px 30px 18px !important;
+  font-size: 30px !important; line-height: 36px; border: 0;
+}
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-nav {
+  grid-column: 1; grid-row: 2 / 4; display: flex; flex-direction: column; gap: 4px; padding: 0 14px 20px; overflow-y: auto;
+  box-shadow: inset -1px 0 0 var(--h-ink-10);
+}
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-nav button {
+  height: 40px; min-height: 40px; padding: 0 16px; justify-content: flex-start; text-align: left; border: 0;
+  border-radius: var(--h-r-card) !important; background: transparent; box-shadow: none;
+  font-family: var(--h-sans); font-size: 14px; font-weight: 600; color: color-mix(in srgb, var(--h-base) 72%, transparent);
+}
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-nav button:hover { background: var(--h-ink-5); color: var(--text); }
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-nav button.on { background: var(--h-ink-10); color: var(--text); box-shadow: none; }
+/* the stage: one page in a centred 640px column */
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-body {
+  grid-column: 2; grid-row: 1 / 3; min-height: 0; max-height: none; overflow-y: auto; padding: 72px 24px 40px;
+  scrollbar-width: thin;
+}
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-section { display: none; }
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-section.current {
+  display: block; max-width: 640px; margin: 0 auto; padding: 0 32px; border: 0;
+}
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-section > h3 {
+  font-family: var(--h-display) !important; font-weight: 300 !important; font-size: 40px !important; line-height: 48px;
+  letter-spacing: -1px !important; text-transform: none !important; color: var(--text); margin: 0 0 10px;
+}
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-desc {
+  font-family: var(--h-mono); font-size: 12.5px; line-height: 1.6; color: color-mix(in srgb, var(--h-base) 72%, transparent); margin: 0 0 24px;
+}
+/* the card: bleeds 32px past the text column, rows padded back in */
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-card {
+  margin: 22px -32px 0; padding: 16px 0; border-radius: 15px !important; border: 0;
+  background: var(--h-card); display: flex; flex-direction: column;
+}
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-card :is(.term-prefs) { display: contents; }
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-card > *,
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-card .term-prefs > * {
+  margin: 0; padding: 12px 32px; border-radius: 0 !important;
+}
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-card > * + *,
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-card .term-prefs > *,
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-card .term-prefs + * {
+  box-shadow: inset 0 1px 0 var(--h-ink-10);
+}
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-card > [hidden] { display: none; }
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-card :is(.term-pref-row, .stepper) {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; font-size: 16px; font-weight: 500;
+}
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-card .stepper > span:first-child { margin-right: auto; }
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-card :is(.note, .muted, .vs-state) {
+  font-family: var(--h-mono); font-size: 12.5px; line-height: 1.6; color: color-mix(in srgb, var(--h-base) 72%, transparent);
+}
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-card .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-card :is(.segmented, .accent-seg, .theme-preset-grid) { width: auto; }
+/* toggle rows: the label on the left, a switch at the row end */
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .toggle-row {
+  display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 24px;
+  font-size: 15px; line-height: 1.45; font-weight: 500; cursor: pointer;
+}
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .toggle-row input[type='checkbox'] {
+  appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 36px; height: 20px; margin: 0;
+  border-radius: 999px !important; background: var(--h-ink-14); border: 0; cursor: pointer; transition: background var(--h-fast);
+}
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .toggle-row input[type='checkbox']::after {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--h-base); transition: transform var(--h-med);
+}
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .toggle-row input[type='checkbox']:checked { background: var(--h-blue); }
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .toggle-row input[type='checkbox']:checked::after { transform: translateX(16px); background: var(--h-on-brand); }
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .toggle-row input[type='checkbox']:disabled { opacity: 0.4; }
+/* segmented controls: a quiet track, the brand selection on the chosen segment */
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .segmented {
+  display: inline-flex; gap: 2px; padding: 2px; border: 0; background: var(--h-ink-4); border-radius: var(--h-r-control) !important;
+}
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .segmented button {
+  height: 30px; padding: 0 12px; border: 0; background: transparent; font-size: 13px; color: var(--muted); box-shadow: none;
+}
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .segmented button:is(.on, [aria-checked='true']) {
+  background: color-mix(in srgb, var(--h-blue) 25%, transparent); color: var(--text);
+}
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .segmented + .segmented { margin-left: 8px; }
+/* theme tiles */
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .theme-preset {
+  border: 0; background: var(--h-ink-5); min-height: 40px; box-shadow: none; font-size: 14px;
+}
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .theme-preset:hover { background: var(--h-ink-10); }
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .theme-preset.on {
+  background: color-mix(in srgb, var(--h-blue) 25%, transparent); box-shadow: inset 0 0 0 1px var(--h-brand-ink);
+}
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet :is(select.select, input.select) {
+  height: 36px; min-width: 200px; padding: 0 12px; font-size: 14px; background: var(--h-ink-4); border: 1px solid var(--h-ink-24);
+}
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .btn:not(.primary) { background: var(--h-ink-5); border: 0; height: 34px; padding: 0 14px; }
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .btn:not(.primary):hover { background: var(--h-ink-10); }
+/* Done: the one primary action, at the stage's bottom right */
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet > form {
+  grid-column: 2; grid-row: 3; display: flex; justify-content: flex-end; margin: 0; padding: 14px 24px;
+  box-shadow: inset 0 1px 0 var(--h-ink-10);
+}
+@media (max-width: 760px) {
+  :root:root:root[data-palette^='hermes'][data-layout] #settingsSheet[open] {
+    grid-template-columns: 1fr; grid-template-rows: auto auto minmax(0, 1fr) auto; background: var(--h-stage);
+    box-sizing: border-box; width: 100vw; height: 100vh; margin: 0; inset: 0; border: 0; border-radius: 0 !important;
+  }
+  :root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-nav { grid-row: 2; flex-direction: row; flex-wrap: wrap; overflow: visible; padding-bottom: 8px; box-shadow: none; }
+  :root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-nav button { flex: none; height: 32px; min-height: 32px; padding: 0 10px; }
+  :root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-body { grid-column: 1; grid-row: 3; padding-top: 24px; }
+  :root:root:root[data-palette^='hermes'][data-layout] #settingsSheet > form { grid-column: 1; grid-row: 4; }
+}
+/* The account row only repeats the Settings button (ezCLI has no accounts), so the Hermes rail leaves it out. */
+:root:root:root[data-palette^='hermes'][data-layout] .rail-icons .rail-account { display: none; }
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-card > .segmented {
+  width: fit-content; margin: 8px 32px 4px; padding: 2px; box-shadow: none;
+}
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-card > .segmented + .segmented { margin-left: 32px; }
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-card > .segmented + * { box-shadow: inset 0 1px 0 var(--h-ink-10); margin-top: 12px; }
+:root:root:root[data-palette^='hermes'][data-layout] #settingsSheet .settings-card :is(.term-pref-row, .stepper) > span:first-child {
+  font-size: 15px; font-weight: 500; color: var(--text);
+}

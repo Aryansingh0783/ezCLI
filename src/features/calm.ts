@@ -374,8 +374,12 @@ hooks.boot.push(() => {
 hooks.view.push(() => ComposerMeta.render());
 hooks.tabs.push(() => ComposerMeta.render());
 
-/* Settings: a section list on the left, like a desktop app's preferences window. */
+/* Settings: a section list on the left, like a desktop app's preferences window. Under the Hermes skin it is
+ * paged like Hermes Desktop's Settings: the list picks one section, shown alone under its own title, its rows
+ * grouped in one card. Elsewhere the sections scroll past and the list follows. */
+const pagedSettings = () => String(document.documentElement.dataset.palette || '').startsWith('hermes');
 const SettingsNav = {
+  page: 0,
   build() {
     const sheet = $('settingsSheet');
     if (!sheet) return;
@@ -394,17 +398,52 @@ const SettingsNav = {
       nav.addEventListener('click', (e) => {
         const b = e.target.closest('[data-sec]');
         if (!b) return;
-        const sec = body.querySelectorAll('.settings-section')[Number(b.dataset.sec)];
+        const i = Number(b.dataset.sec);
+        if (pagedSettings()) return this.show(i);
+        const sec = body.querySelectorAll('.settings-section')[i];
         if (sec) body.scrollTo({ top: sec.offsetTop - body.offsetTop - 4, behavior: 'smooth' });
       });
       body.addEventListener('scroll', () => this.mark(), { passive: true });
+      // something outside asked to show one setting (a menu's "Knowledge graph settings…"): open its page
+      body.addEventListener('ezcli:reveal', (e) => {
+        const sec = e.target.closest && e.target.closest('.settings-section');
+        const i = [...body.querySelectorAll('.settings-section')].indexOf(sec);
+        if (i >= 0 && pagedSettings()) this.show(i);
+      });
     }
     const body = layout.querySelector('.settings-body');
     sheet.querySelectorAll(':scope > .settings-section').forEach((s) => body.append(s));
+    // each section's rows in one card (invisible outside the Hermes skin), under its title and description
+    body.querySelectorAll('.settings-section').forEach((s) => {
+      if (s.querySelector(':scope > .settings-card')) return;
+      const card = document.createElement('div');
+      card.className = 'settings-card';
+      const kids = [...s.children].filter((c) => c.tagName !== 'H3');
+      // a leading note describes the page; it stays above the card
+      if (kids[0] && kids[0].classList.contains('note') && kids.length > 1) {
+        kids[0].classList.add('settings-desc');
+        kids.shift();
+      }
+      card.append(...kids);
+      s.append(card);
+    });
     const nav = layout.querySelector('.settings-nav');
     nav.innerHTML = [...body.querySelectorAll('.settings-section')]
       .map((s, i) => `<button type="button" data-sec="${i}">${esc((s.querySelector('h3') || {}).textContent || 'Section')}</button>`)
       .join('');
+    if (pagedSettings()) this.show(this.page);
+    else {
+      body.querySelectorAll('.settings-section').forEach((s) => s.classList.remove('current'));
+      this.mark();
+    }
+  },
+  show(i) {
+    const body = document.querySelector('#settingsSheet .settings-body');
+    if (!body) return;
+    const secs = [...body.querySelectorAll('.settings-section')];
+    this.page = Math.min(Math.max(0, i), secs.length - 1);
+    secs.forEach((s, k) => s.classList.toggle('current', k === this.page));
+    body.scrollTop = 0;
     this.mark();
   },
   mark() {
@@ -412,11 +451,18 @@ const SettingsNav = {
     if (!body) return;
     const secs = [...body.querySelectorAll('.settings-section')];
     let cur = 0;
-    secs.forEach((s, i) => {
-      if (s.offsetTop - body.offsetTop - body.scrollTop <= 40) cur = i;
+    if (pagedSettings()) cur = this.page;
+    else {
+      secs.forEach((s, i) => {
+        if (s.offsetTop - body.offsetTop - body.scrollTop <= 40) cur = i;
+      });
+      if (body.scrollTop + body.clientHeight >= body.scrollHeight - 4) cur = secs.length - 1;
+    }
+    document.querySelectorAll('#settingsSheet .settings-nav [data-sec]').forEach((b, i) => {
+      b.classList.toggle('on', i === cur);
+      if (i === cur) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
     });
-    if (body.scrollTop + body.clientHeight >= body.scrollHeight - 4) cur = secs.length - 1;
-    document.querySelectorAll('#settingsSheet .settings-nav [data-sec]').forEach((b, i) => b.classList.toggle('on', i === cur));
   }
 };
 hooks.boot.push(() => {
@@ -426,6 +472,8 @@ hooks.boot.push(() => {
   new MutationObserver(() => {
     if (sheet.open) SettingsNav.build();
   }).observe(sheet, { attributes: true, attributeFilter: ['open'] });
+  // a palette switch changes paged and scrolling mode
+  new MutationObserver(() => SettingsNav.build()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-palette'] });
 });
 
 /* Home: in the calm layout the folder picker sits just under the message box, like the
