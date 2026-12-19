@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ezCLI</title>
+    <title>Loop</title>
     <meta name="description" content="A desktop window for the Claude and OpenAI coding CLIs." />
     <script>
       // Apply the saved theme before first paint so the window never flashes.
@@ -26,9 +26,9 @@
     <!-- Shown only if app.js never mounts (missing asset, script error at load). -->
     <main id="startupRecovery" role="alert">
       <section>
-        <h1>ezCLI couldn’t load</h1>
+        <h1>Loop couldn’t load</h1>
         <p>Part of the interface did not start. Reload once; if this screen comes back, reinstall the latest version.</p>
-        <a class="btn primary" href="">Reload ezCLI</a>
+        <a class="btn primary" href="">Reload Loop</a>
       </section>
     </main>
 
@@ -36,7 +36,7 @@
       <!-- titlebar: brand, session tabs, window controls. The whole bar drags the window. -->
       <header class="tabbar" data-tauri-drag-region>
         <button class="brand-btn" id="brandBtn" title="Home" aria-label="Home">
-          <img class="mark-img" src="/brand/ezcli-mark.png" alt="" width="22" height="22" draggable="false" />
+          <svg class="mark-img loop-mark" viewBox="0 0 511 336" width="30" height="20" aria-hidden="true"><path fill="currentColor" d="M215.73 6.92 A168 168 0 1 0 312.91 83.00 L268.26 109.66 A116 116 0 1 1 200.70 56.71 Z M295.27 329.08 A168 168 0 1 0 198.09 253.00 L242.74 226.34 A116 116 0 1 1 310.30 279.29 Z"/></svg>
         </button>
         <div class="tabs" id="tabs" role="tablist" aria-label="Open tabs" data-tauri-drag-region></div>
         <button class="tab-new" id="tabNew" title="New session (Ctrl+Alt+N)" aria-label="New session">
@@ -311,7 +311,7 @@
       </div>
       <div class="onboarding-scroll">
       <details class="backend-found">
-        <summary id="backendFoundSummary">What ezCLI found</summary>
+        <summary id="backendFoundSummary">What Loop found</summary>
         <ul class="backend-facts" id="backendFacts" aria-label="Detected setup"></ul>
       </details>
       <div class="backend-choices" id="backendChoices" role="radiogroup" aria-label="Choose default backend"></div>
@@ -331,7 +331,7 @@
         <p class="agent-notice onboarding-agent-notice" id="onboardingOllamaNotice" role="status" hidden></p>
       </section>
       <div class="free-installs" id="freeInstalls" hidden></div>
-      <p class="note onboarding-note">ezCLI only opens local CLIs. It does not send prompts to a model itself, and you can switch backends for any session.</p>
+      <p class="note onboarding-note">Loop only opens local CLIs. It does not send prompts to a model itself, and you can switch backends for any session.</p>
       </div>
       <div class="row-actions onboarding-actions">
         <button class="btn quiet" type="button" id="onboardingSkip">I’ll explore on my own</button>
@@ -426,7 +426,7 @@
       </div>
       <div class="settings-section">
         <h3>Knowledge graph</h3>
-        <p class="note"><a href="https://github.com/safishamsi/graphify" target="_blank" rel="noopener">Graphify</a> (third-party, open source) turns each project into a graph your agents can query. ezCLI merges them into one second brain: a graph window, plus notes for <a href="https://obsidian.md" target="_blank" rel="noopener">Obsidian</a>. It stays on this PC, in <code>~/.ezcli/second-brain</code>. ezCLI shows you each command before it runs.</p>
+        <p class="note"><a href="https://github.com/safishamsi/graphify" target="_blank" rel="noopener">Graphify</a> (third-party, open source) turns each project into a graph your agents can query. Loop merges them into one second brain: a graph window, plus notes for <a href="https://obsidian.md" target="_blank" rel="noopener">Obsidian</a>. It stays on this PC, in <code>~/.ezcli/second-brain</code>. Loop shows you each command before it runs.</p>
         <p class="note" id="graphifyStatus">Checking…</p>
         <p class="note" id="brainStatus">Checking…</p>
         <div class="row-actions wrap">
@@ -446,13 +446,13 @@
       </div>
       <div class="settings-section" id="voiceStudioSection">
         <h3>VoiceStudio</h3>
-        <p class="note">Give your agents a voice. <a href="https://github.com/debpalash/voicestudio" target="_blank" rel="noopener">VoiceStudio</a> is a free app that runs on your computer and does speech, transcription and voice cloning. ezCLI connects to it while it is open; it does not install it or send it anything itself.</p>
+        <p class="note">Give your agents a voice. <a href="https://github.com/debpalash/voicestudio" target="_blank" rel="noopener">VoiceStudio</a> is a free app that runs on your computer and does speech, transcription and voice cloning. Loop connects to it while it is open; it does not install it or send it anything itself.</p>
         <p class="vs-state" id="vsState" role="status"></p>
         <div class="row-actions" id="vsActions"></div>
       </div>
       <div class="settings-section">
         <h3>Connectors</h3>
-        <p class="note">Connect a remote MCP server you've already set up yourself, <a href="https://klavis.ai" target="_blank" rel="noopener">Strata</a>, your own tool server, or anything else that speaks MCP over HTTP. These are third-party servers, not part of ezCLI, and ezCLI never creates an account or connects anything on its own: you set each one up and paste in its URL. Once added and enabled, a connector attaches automatically to every session that can receive it, no per-session toggle. Turn one off for one tab with the Connectors chip in that session's header, or disable/remove it here to turn it off everywhere.</p>
+        <p class="note">Connect a remote MCP server you've already set up yourself, <a href="https://klavis.ai" target="_blank" rel="noopener">Strata</a>, your own tool server, or anything else that speaks MCP over HTTP. These are third-party servers, not part of Loop, and Loop never creates an account or connects anything on its own: you set each one up and paste in its URL. Once added and enabled, a connector attaches automatically to every session that can receive it, no per-session toggle. Turn one off for one tab with the Connectors chip in that session's header, or disable/remove it here to turn it off everywhere.</p>
         <ul class="connector-list" id="connectorList"></ul>
         <div class="row-actions">
           <button class="btn quiet" id="addConnector">Add connector</button>
@@ -504,7 +504,7 @@
     <dialog class="sheet wide" id="usageSheet">
       <h2>Session usage</h2>
       <p class="note">
-        ezCLI never calls model APIs, so it can't see your actual spend. Billing and token
+        Loop never calls model APIs, so it can't see your actual spend. Billing and token
         totals live with each provider.
       </p>
       <div class="usage-table" id="usageTable"></div>

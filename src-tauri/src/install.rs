@@ -118,7 +118,7 @@ const NPM_PREAMBLE: &str = r#"if ! command -v npm >/dev/null 2>&1; then
     *suse*) hint="sudo zypper install nodejs npm" ;;
     *) hint="install Node.js (it includes npm) with your package manager" ;;
   esac
-  echo "npm was not found, so Node.js is not installed or is not on the PATH ezCLI sees."
+  echo "npm was not found, so Node.js is not installed or is not on the PATH Loop sees."
   echo "Install it, then run this again:  $hint"
   exit 127
 fi
@@ -142,7 +142,7 @@ if [ "$(id -u)" = 0 ]; then sh -c "$run"
 elif command -v pkexec >/dev/null 2>&1 && [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then pkexec sh -c "$run"
 elif sudo -n true 2>/dev/null; then sudo sh -c "$run"
 else
-  echo "Ollama's installer needs administrator rights and ezCLI cannot ask for a password here."
+  echo "Ollama's installer needs administrator rights and Loop cannot ask for a password here."
   echo "Open a terminal and run:  $run"
   exit 1
 fi"#;

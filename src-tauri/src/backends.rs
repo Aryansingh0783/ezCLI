@@ -150,7 +150,7 @@ fn recommend(agent_ids: &[(String, String)], ready: Ready, free_ready: &[String]
     if let Some(id) = free_ready.first() {
         return (
             Some(id.clone()),
-            "No paid plan was detected, so ezCLI starts with a free agent.".into(),
+            "No paid plan was detected, so Loop starts with a free agent.".into(),
         );
     }
     (None, "No agent is ready yet. Install a free one to start.".into())

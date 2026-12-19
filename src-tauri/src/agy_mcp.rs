@@ -51,7 +51,7 @@ fn read(file: &Path) -> Result<Option<Map<String, Value>>, String> {
         Ok(text) if text.trim().is_empty() => Ok(Some(Map::new())),
         Ok(text) => match serde_json::from_str::<Value>(&text) {
             Ok(Value::Object(m)) => Ok(Some(m)),
-            _ => Err(format!("{} is not a JSON object; ezCLI left it alone", file.display())),
+            _ => Err(format!("{} is not a JSON object; Loop left it alone", file.display())),
         },
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
         Err(e) => Err(e.to_string()),
@@ -131,7 +131,7 @@ pub fn attach(folder: &Path, pty_id: &str, servers: Servers) -> Result<(), Strin
     let file = config_file(folder);
     let dir = file.parent().expect("has a parent").to_path_buf();
     if is_symlink(&dir) || is_symlink(&file) {
-        return Err(format!("{} is a link; ezCLI does not write through links", file.display()));
+        return Err(format!("{} is a link; Loop does not write through links", file.display()));
     }
     let existing = read(&file)?;
     let known = state.folders.get(&file);
@@ -197,7 +197,7 @@ pub fn detach(pty_id: &str) {
                 write(&file, &config).is_ok()
             }
         }
-        _ => true, // no longer a file ezCLI may touch: nothing to clean
+        _ => true, // no longer a file Loop may touch: nothing to clean
     };
     if !done {
         folder.sessions.insert(at, (pty_id.to_string(), mine));
@@ -271,7 +271,7 @@ mod tests {
         detach("s1");
         assert_eq!(load(&base)["mcpServers"]["ezcli"]["serverUrl"], "http://127.0.0.1:5/mcp/c", "an older session ending leaves the newer one's");
         detach("s3");
-        assert!(!base.join(".agents").exists(), "the file and folder ezCLI made are gone");
+        assert!(!base.join(".agents").exists(), "the file and folder Loop made are gone");
         let _ = std::fs::remove_dir_all(&base);
     }
 

@@ -189,7 +189,7 @@ export const Models = {
     for (let i = 0; i < 12 && !state.systemProfile; i++) await new Promise((r) => setTimeout(r, 250)); // the hardware scan may still be running
     const b = this.budget();
     if (!b) {
-      this.rec = { items: [], loading: false, done: true, note: "ezCLI could not read this PC's memory, so it cannot tell which models fit. Use Find models below and check each file's size against your memory." };
+      this.rec = { items: [], loading: false, done: true, note: "Loop could not read this PC's memory, so it cannot tell which models fit. Use Find models below and check each file's size against your memory." };
       return this.render();
     }
     const entries = [];
@@ -511,7 +511,7 @@ export const Models = {
     if (this.llama.installed) {
       const have = this.llama.version;
       const newer = have && this.latest.tag && this.latest.tag !== have;
-      const status = busy ? 'Installing…' : this.latest.checking ? 'Checking for a newer version…' : newer ? `Update available: ${this.latest.tag} (you have ${have})` : have && this.latest.tag ? `Up to date (${have})` : have ? `Version ${have}` : 'Installed (not by ezCLI, so its version is unknown)';
+      const status = busy ? 'Installing…' : this.latest.checking ? 'Checking for a newer version…' : newer ? `Update available: ${this.latest.tag} (you have ${have})` : have && this.latest.tag ? `Up to date (${have})` : have ? `Version ${have}` : 'Installed (not by Loop, so its version is unknown)';
       return this.el(
         'div',
         // installed and working is not something to act on, so it is not drawn as a warning
@@ -537,7 +537,7 @@ export const Models = {
         'div',
         { class: 'mrow-main' },
         this.el('div', { class: 'mrow-name', text: 'One step first: install the runner' }),
-        this.el('div', { class: 'mrow-meta', text: `llama.cpp runs the model files. ezCLI installs ${this.llama.plan || 'it'} into your own folder (no admin rights).` }),
+        this.el('div', { class: 'mrow-meta', text: `llama.cpp runs the model files. Loop installs ${this.llama.plan || 'it'} into your own folder (no admin rights).` }),
         busy && this.progressBar(d),
         d && d.state === 'error' && this.el('div', { class: 'merror', text: d.error })
       ),
@@ -591,7 +591,7 @@ export const Models = {
           return this.el(
             'div',
             { class: 'mrow' },
-            this.el('div', { class: 'mrow-main' }, this.el('div', { class: 'mrow-name', text: base }), this.el('div', { class: 'mrow-meta', text: [f.quant, this.gb(f.size), f.sha256 ? 'checksum verified after download' : ''].filter(Boolean).join(' · ') }), this.forkOnly(base) && this.el('div', { class: 'merror', text: 'Custom format from a llama.cpp fork: the standard llama.cpp ezCLI installs will most likely refuse it. Pick a Q4_K_M, Q5_K_M, Q6_K or Q8_0 file instead.' }), busy && this.progressBar(d), done && d.path && this.el('div', { class: 'mmuted', text: `Saved to ${d.path}` }), d && d.state === 'error' && this.el('div', { class: 'merror', text: d.error })),
+            this.el('div', { class: 'mrow-main' }, this.el('div', { class: 'mrow-name', text: base }), this.el('div', { class: 'mrow-meta', text: [f.quant, this.gb(f.size), f.sha256 ? 'checksum verified after download' : ''].filter(Boolean).join(' · ') }), this.forkOnly(base) && this.el('div', { class: 'merror', text: 'Custom format from a llama.cpp fork: the standard llama.cpp Loop installs will most likely refuse it. Pick a Q4_K_M, Q5_K_M, Q6_K or Q8_0 file instead.' }), busy && this.progressBar(d), done && d.path && this.el('div', { class: 'mmuted', text: `Saved to ${d.path}` }), d && d.state === 'error' && this.el('div', { class: 'merror', text: d.error })),
             fit && this.el('span', { class: `mfit ${fit.cls}`, text: fit.text }),
             busy ? this.btn('Cancel', { 'data-dl-cancel': key }) : done ? this.btn('Chat', { 'data-gguf': d.path }, true) : this.btn('Download', { 'data-dl': f.path })
           );

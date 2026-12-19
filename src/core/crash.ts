@@ -42,7 +42,7 @@ export function crashPlan(c: CrashContext): CrashPlan {
       kind: 'failover',
       toMode: 'cpu',
       notice:
-        `llama.cpp crashed (${code}) while running this model on the GPU. The crash is inside llama.cpp, not ezCLI.\n` +
+        `llama.cpp crashed (${code}) while running this model on the GPU. The crash is inside llama.cpp, not Loop.\n` +
         'Starting the same model again on the CPU (-ngl 0). It will be slower. ' +
         'To go back, choose "GPU (all layers)" under the message box.'
     };
@@ -59,7 +59,7 @@ export function crashPlan(c: CrashContext): CrashPlan {
   return {
     kind: 'advise',
     notice:
-      `llama.cpp crashed (${code}) while running this model. The crash is inside llama.cpp, not ezCLI. Try, in this order:\n` +
+      `llama.cpp crashed (${code}) while running this model. The crash is inside llama.cpp, not Loop. Try, in this order:\n` +
       '  1. Change "GPU (all layers)" to CPU (the button under the message box) and start a new chat.\n' +
       '  2. Models > llama.cpp > "CPU-only build" (a GPU driver problem crashes the GPU build).\n' +
       '  3. Update llama.cpp (Models > llama.cpp) or try a different model file.'

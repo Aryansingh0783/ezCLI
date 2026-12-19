@@ -41,7 +41,7 @@ const Router = (() => {
   function handoffPrompt(s) {
     const a = agent(s.agentId);
     const asks = (s.prompts || []).slice(-5);
-    const list = asks.length ? asks.map((p) => `- ${p.replace(/\s+/g, ' ').slice(0, 400)}`).join('\n') : '- (no messages were typed through ezCLI in that tab)';
+    const list = asks.length ? asks.map((p) => `- ${p.replace(/\s+/g, ' ').slice(0, 400)}`).join('\n') : '- (no messages were typed through Loop in that tab)';
     return `I was working in this folder with ${a ? a.label : 'another agent'} and it hit its usage limit. Please continue the task. My recent requests there were:\n${list}\nStart by checking the current state of the files, then carry on.`;
   }
 

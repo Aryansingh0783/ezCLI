@@ -1013,7 +1013,7 @@ fn well_known_cli_dirs() -> Vec<PathBuf> {
         out.push(local.join("pnpm"));
         out.push(local.join("Volta").join("bin"));
         out.push(local.join("Programs").join("Ollama")); // Ollama default
-        out.push(local.join("Programs").join("nodejs")); // portable Node.js ezCLI installs
+        out.push(local.join("Programs").join("nodejs")); // portable Node.js Loop installs
     }
     if let Some(pf) = env("ProgramFiles") {
         out.push(pf.join("nodejs")); // Node.js MSI / winget
@@ -1331,7 +1331,7 @@ pub fn launch_command(resolved: &str, args: &[String]) -> Result<LaunchCommand> 
     } else if cfg!(windows) && (lower.ends_with(".cmd") || lower.ends_with(".bat")) {
         if !cmd_safe_token(resolved) || args.iter().any(|arg| !cmd_safe_token(arg)) {
             anyhow::bail!(
-                "This Windows .cmd launcher has a path or option that cmd.exe cannot safely run. Move the CLI to a path without &, |, <, >, (, ), ^, %, !, or quotes, then restart ezCLI."
+                "This Windows .cmd launcher has a path or option that cmd.exe cannot safely run. Move the CLI to a path without &, |, <, >, (, ), ^, %, !, or quotes, then restart Loop."
             );
         }
         let mut wrapped = vec!["/d".to_string(), "/v:off".to_string(), "/c".to_string(), "call".to_string(), resolved.to_string()];

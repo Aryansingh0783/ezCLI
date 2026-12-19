@@ -312,13 +312,13 @@ export const resolvedTheme = () => (prefs.theme === 'system' ? (systemDark.match
 /** Palettes are either light or dark. The Light / Dark / Match system switch is a mode, and a
  *  palette from the other mode would leave light text on a white window (or the reverse), so
  *  the matching palette is used instead. The saved choice is kept and returns with its mode. */
-const DARK_PALETTES = new Set(['midnight', 'nebula', 'ocean', 'claude-dark', 'hermes']);
+const DARK_PALETTES = new Set(['midnight', 'nebula', 'ocean', 'claude-dark', 'hermes', 'hermes-black']);
 function effectivePalette() {
   const p = prefs.palette || 'hermes';
   const dark = DARK_PALETTES.has(p);
   const t = resolvedTheme();
   if (t === 'dark' && !dark) return p === 'claude' ? 'claude-dark' : p === 'hermes-light' ? 'hermes' : 'midnight';
-  if (t === 'light' && dark) return p === 'claude-dark' ? 'claude' : p === 'hermes' ? 'hermes-light' : 'daylight';
+  if (t === 'light' && dark) return p === 'claude-dark' ? 'claude' : p.startsWith('hermes') ? 'hermes-light' : 'daylight';
   return p;
 }
 
@@ -638,7 +638,7 @@ export async function resolveRequiredModel(a, requestedModel, { quiet = false } 
 
 async function boot() {
   if (!T) {
-    $('startupRecovery').querySelector('p').textContent = 'ezCLI needs to run inside its desktop window.';
+    $('startupRecovery').querySelector('p').textContent = 'Loop needs to run inside its desktop window.';
     return;
   }
   let info;
@@ -1704,7 +1704,7 @@ export function renderSessionAgentNotice(s = active()) {
     late.GeminiSetup.render(notice, s);
   } else {
     notice.innerHTML = isOllamaCloud
-      ? '<strong>Ollama Cloud:</strong> This tab launches a remote model. It requires an Ollama sign-in from your own terminal (<code>ollama signin</code>); ezCLI never handles your account or API key.'
+      ? '<strong>Ollama Cloud:</strong> This tab launches a remote model. It requires an Ollama sign-in from your own terminal (<code>ollama signin</code>); Loop never handles your account or API key.'
       : '';
   }
 }
@@ -2535,9 +2535,9 @@ function ollamaRouteAdvice(a) {
   if (!a || !['ollama', 'ollama-cloud'].includes(a.id)) return '';
   const profile = systemProfileSummary();
   if (a.id === 'ollama-cloud') {
-    return `Ollama Cloud runs remotely. Detected: ${profile}. Your PC does not limit the cloud catalog; install Ollama and complete “ollama signin” before starting. ezCLI will not install, sign in, or download a model for you.`;
+    return `Ollama Cloud runs remotely. Detected: ${profile}. Your PC does not limit the cloud catalog; install Ollama and complete “ollama signin” before starting. Loop will not install, sign in, or download a model for you.`;
   }
-  return `Ollama Local uses this PC: ${profile}. Choose Cloud for models that do not fit locally. ezCLI lists only downloaded local models and never pulls one automatically.`;
+  return `Ollama Local uses this PC: ${profile}. Choose Cloud for models that do not fit locally. Loop lists only downloaded local models and never pulls one automatically.`;
 }
 
 function backendFacts(report) {
@@ -2611,7 +2611,7 @@ export function renderOnboarding() {
     : (report && report.reason) || 'Choose a local CLI when you are ready. You can change it for each session.';
   const facts = backendFacts(report);
   $('backendFacts').innerHTML = facts.map((fact) => `<li>${esc(fact)}</li>`).join('');
-  $('backendFoundSummary').textContent = `What ezCLI found (${facts.length})`;
+  $('backendFoundSummary').textContent = `What Loop found (${facts.length})`;
   renderFreeInstalls(report);
   // Installed agents first; the ones you would have to install come last.
   const ordered = [...state.agents].sort((x, y) => Number(y.available) - Number(x.available));
@@ -2716,7 +2716,7 @@ async function guardClose(event) {
   const live = state.sessions.filter((s) => s.status === 'running' || s.status === 'starting').length;
   if (live > 0) {
     const ok = await confirmDialog(
-      'Quit ezCLI?',
+      'Quit Loop?',
       `${live} session${live > 1 ? 's are' : ' is'} still running. Quitting stops ${live > 1 ? 'them' : 'it'}.`,
       'Quit'
     );
@@ -3163,12 +3163,12 @@ function wire() {
     const ok = enabling
       ? await confirmDialog(
           'Turn on PC control?',
-          `${a.label} restarts with ezCLI's PC-control tools attached: it can see your primary screen and move the mouse, click, scroll and type on it when it decides to. Its current conversation in this tab ends. Permission lasts only for this process and ends when it exits or you turn it off.`,
+          `${a.label} restarts with Loop's PC-control tools attached: it can see your primary screen and move the mouse, click, scroll and type on it when it decides to. Its current conversation in this tab ends. Permission lasts only for this process and ends when it exits or you turn it off.`,
           'Restart with PC control'
         )
       : await confirmDialog(
           'Turn off PC control?',
-          `${a.label} restarts without ezCLI's tools. Its current conversation in this tab ends.`,
+          `${a.label} restarts without Loop's tools. Its current conversation in this tab ends.`,
           'Restart without it'
         );
     if (!ok) return;

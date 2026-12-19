@@ -15,7 +15,7 @@ const info = (over: Partial<StudioInfo['status']>, checkpoints: string[] = [], v
 });
 
 describe('what the Create panel shows', () => {
-  it('offers to set it up where ezCLI can, and says to bring ComfyUI where it cannot', () => {
+  it('offers to set it up where Loop can, and says to bring ComfyUI where it cannot', () => {
     expect(view(info({}), 'image').stage).toBe('setup');
     expect(view(info({ supported: false }), 'image').stage).toBe('bring');
   });

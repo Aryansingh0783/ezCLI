@@ -446,7 +446,7 @@ fn start_session(
                 Ok(v) => v,
                 Err(e) if only_the_bonus => {
                     // Shown with the command line at the top of the session, so the user can see why.
-                    shown.push(format!("(started without ezCLI's tools: {e})"));
+                    shown.push(format!("(started without Loop's tools: {e})"));
                     detach_pc_control(&state, &mcp, &id);
                     (Vec::new(), Vec::new(), Vec::new())
                 }
@@ -967,7 +967,7 @@ async fn media_read(path: String) -> Result<MediaFile, String> {
     use base64::Engine;
     tauri::async_runtime::spawn_blocking(move || {
         if !comfy::saved_file(&path) {
-            return Err("That is not a file ezCLI made.".to_string());
+            return Err("That is not a file Loop made.".to_string());
         }
         let bytes = std::fs::read(&path).map_err(|e| e.to_string())?;
         let mime = comfy::mime(&path).to_string();
@@ -1529,7 +1529,7 @@ pub fn run() {
             features::cancel_install
         ])
         .build(tauri::generate_context!())
-        .expect("ezCLI failed to launch")
+        .expect("Loop failed to launch")
         .run(|_, event| {
             // ezCLI's own ComfyUI must not outlive it
             if let tauri::RunEvent::Exit = event {

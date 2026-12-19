@@ -604,7 +604,7 @@ fn locate_build(wanted: &str) -> Result<Asset, String> {
     if let Some(a) = recent.as_array().and_then(|rs| rs.iter().find_map(|r| build_in(r, wanted))) {
         return Ok(a);
     }
-    Err(format!("None of the recent llama.cpp releases has a \"{wanted}\" build. You can install llama.cpp yourself from github.com/ggml-org/llama.cpp/releases and restart ezCLI."))
+    Err(format!("None of the recent llama.cpp releases has a \"{wanted}\" build. You can install llama.cpp yourself from github.com/ggml-org/llama.cpp/releases and restart Loop."))
 }
 
 /// `llama-b6000-bin-win-cpu-x64.zip` -> `b6000`.

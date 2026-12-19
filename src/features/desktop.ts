@@ -93,6 +93,7 @@ function applyProjectDefaults(spaceId) {
 
 const ACCENTS = {
   hermes: { label: 'Hermes', dark: ['#8585ff', '#0000f2'], light: ['#0000f2', '#0000c0'] },
+  code: { label: 'Code blue', dark: ['#3794ff', '#0078d4'], light: ['#005fb8', '#004c94'] },
   lime: { label: 'Lime', dark: ['#7cff3f', '#5bbf2f'], light: ['#2d7a05', '#246204'] },
   sky: { label: 'Sky', dark: ['#5cc8ff', '#3a9fd6'], light: ['#0b6fb0', '#095a8f'] },
   violet: { label: 'Violet', dark: ['#b69cff', '#9277e6'], light: ['#6a3fd0', '#5531ab'] },
@@ -110,6 +111,7 @@ const ACCENTS = {
 const THEME_PRESETS = {
   hermes: { label: 'Hermes', theme: 'dark', palette: 'hermes', accent: 'hermes', swatch: '#0a0a25' },
   'hermes-light': { label: 'Hermes Light', theme: 'light', palette: 'hermes-light', accent: 'hermes', swatch: '#f2f2f2' },
+  'hermes-black': { label: 'Black', theme: 'dark', palette: 'hermes-black', accent: 'code', swatch: '#000000' },
   claude: { label: 'Sand', theme: 'light', palette: 'claude', accent: 'coral', swatch: '#f3f0e8' },
   'claude-dark': { label: 'Sand Dark', theme: 'dark', palette: 'claude-dark', accent: 'coral', swatch: '#262624' },
   daylight: { label: 'Daylight', theme: 'light', palette: 'daylight', accent: 'lime', swatch: '#e7edfa' },

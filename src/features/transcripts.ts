@@ -89,7 +89,7 @@ export const Export = (() => {
     const body = chat ? `<div class="chat">${chatExportHtml(chat, m.agentLabel)}</div>` : `<pre>${esc(text)}</pre>`;
     return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(s.title)} · ezCLI</title>
+<title>${esc(s.title)} · Loop</title>
 <style>
   body{margin:0;background:#0e0e0e;color:#e7e7e8;font:15px/1.5 'Segoe UI',system-ui,sans-serif}
   main{max-width:1100px;margin:0 auto;padding:40px 24px}
@@ -184,7 +184,7 @@ export const TranscriptSearch = (() => {
     if (!hits.length) {
       box.innerHTML = q
         ? `<p class="search-empty">Nothing in your saved sessions mentions “${esc(q)}”.</p>`
-        : `<p class="search-empty">No saved sessions yet. ezCLI saves a tab's text when it exits or closes${prefs.keepTranscripts === false ? ' (turned off in Settings)' : ''}.</p>`;
+        : `<p class="search-empty">No saved sessions yet. Loop saves a tab's text when it exits or closes${prefs.keepTranscripts === false ? ' (turned off in Settings)' : ''}.</p>`;
       return;
     }
     box.innerHTML = hits

@@ -205,7 +205,7 @@ fn unpack_7z(archive: &Path, into: &Path) -> Result<(), String> {
 /// Download and unpack ComfyUI. Progress arrives as `model-download` events under the key `studio`.
 pub fn install(app: AppHandle) -> Result<String, String> {
     if !supported() {
-        return Err("ezCLI can set this up by itself on Windows only for now. On this system, install ComfyUI yourself and open it; the Create panel will find it.".into());
+        return Err("Loop can set this up by itself on Windows only for now. On this system, install ComfyUI yourself and open it; the Create panel will find it.".into());
     }
     let gpu = crate::system_profile::detect().gpu_name;
     hub::start(
@@ -239,7 +239,7 @@ pub fn install(app: AppHandle) -> Result<String, String> {
 
 /// Download one of the listed model files into ezCLI's ComfyUI. Key: `studio-model:<id>`.
 pub fn download_model(app: AppHandle, id: &str) -> Result<String, String> {
-    let m = MODELS.iter().find(|m| m.id == id).ok_or("That is not a model ezCLI offers.")?;
+    let m = MODELS.iter().find(|m| m.id == id).ok_or("That is not a model Loop offers.")?;
     if !installed() {
         return Err("Set up pictures and video first.".into());
     }

@@ -180,7 +180,7 @@ fn open_or_navigate(app: &AppHandle, url: tauri::Url) -> Result<()> {
     let (tx, rx) = mpsc::channel();
     app.run_on_main_thread(move || {
         let built = WebviewWindowBuilder::new(&for_closure, LABEL, WebviewUrl::External(url))
-            .title("ezCLI browser (agent-controlled)")
+            .title("Loop browser (agent-controlled)")
             .inner_size(1200.0, 820.0)
             .min_inner_size(640.0, 480.0)
             .build();

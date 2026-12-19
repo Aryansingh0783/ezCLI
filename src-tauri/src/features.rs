@@ -250,7 +250,7 @@ pub async fn open_window(handoff: Option<String>, app: AppHandle) -> Result<Stri
         None => format!("index.html?window={n}"),
     };
     WebviewWindowBuilder::new(&app, &label, WebviewUrl::App(query.into()))
-        .title("ezCLI")
+        .title("Loop")
         .inner_size(1180.0, 760.0)
         .min_inner_size(760.0, 480.0)
         .decorations(false)
@@ -284,7 +284,7 @@ pub async fn open_web_chat(provider: String, app: AppHandle) -> Result<(), Strin
     }
     let parsed = tauri::Url::parse(url).map_err(|e| e.to_string())?;
     WebviewWindowBuilder::new(&app, &label, WebviewUrl::External(parsed))
-        .title(format!("{title}: ezCLI web chat"))
+        .title(format!("{title}: Loop web chat"))
         .inner_size(1100.0, 820.0)
         .build()
         .map_err(|e| e.to_string())?;

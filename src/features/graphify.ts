@@ -104,7 +104,7 @@ export const Graphify = {
       return;
     }
     const where = o.where ?? (action === 'build' ? ` in ${this.folder()}` : action === 'setup' ? ' (from a temporary folder, so your projects are untouched)' : '');
-    if (!(await confirmDialog(title, `${why}\n\nezCLI will run${where}:\n${cmd}`, 'Run it'))) return;
+    if (!(await confirmDialog(title, `${why}\n\nLoop will run${where}:\n${cmd}`, 'Run it'))) return;
     const log = $('graphifyLog');
     log.hidden = false;
     log.textContent = `> ${cmd}\nRunning… this can take a minute on a large project.\n`;
@@ -243,7 +243,7 @@ hooks.boot.push(() => {
   $('brainGraph').addEventListener('click', () => Brain.open('graph'));
   $('brainObsidian').addEventListener('click', () => Brain.notes());
   $('brainInstallObsidian').addEventListener('click', () =>
-    Graphify.run('obsidian', 'Install Obsidian', 'Installs Obsidian, a free notes app that opens the second-brain vault as a linked graph. It is optional: the graph also opens inside ezCLI.')
+    Graphify.run('obsidian', 'Install Obsidian', 'Installs Obsidian, a free notes app that opens the second-brain vault as a linked graph. It is optional: the graph also opens inside Loop.')
   );
   $('brainBtn')?.addEventListener('click', async () => {
     const st = await invoke('brain_status', { paths: Graphify.projectPaths() }).catch(() => null);

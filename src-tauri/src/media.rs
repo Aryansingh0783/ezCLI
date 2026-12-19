@@ -42,7 +42,7 @@ fn target_dir(workspace: Option<&str>) -> Result<PathBuf, String> {
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let ignore = dir.join(".gitignore");
     if !ignore.exists() {
-        let _ = std::fs::write(&ignore, "# ezCLI attachments; safe to delete.\n*\n");
+        let _ = std::fs::write(&ignore, "# Loop attachments; safe to delete.\n*\n");
     }
     Ok(dir)
 }

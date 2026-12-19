@@ -361,7 +361,7 @@ mod tests {
             return;
         }
         git(&d, &["config", "user.email", "test@example.com"]).unwrap();
-        git(&d, &["config", "user.name", "ezCLI test"]).unwrap();
+        git(&d, &["config", "user.name", "Loop test"]).unwrap();
         std::fs::write(dir.join("a file.txt"), "one\n").unwrap();
         stage(&d, "a file.txt").unwrap();
         unstage(&d, "a file.txt").unwrap(); // no HEAD yet: index-only path
