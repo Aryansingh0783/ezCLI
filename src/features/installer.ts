@@ -81,7 +81,8 @@ export const Installer = (() => {
     invoke('cancel_install', { agentId: current.agentId }).catch(() => {});
   }
 
-  function open(agentId) {
+  /** `auto` skips the confirm step: the click that called it (Settings' "Add Hermes Agent") was the consent. */
+  function open(agentId, opts: { auto?: boolean } = {}) {
     const a = agent(agentId);
     if (!a || !a.install) {
       toast(a ? `No install command is configured for ${a.label}.` : 'Unknown agent.', 'error');
@@ -110,6 +111,7 @@ export const Installer = (() => {
     sheet.querySelector('.install-log').hidden = true;
     render('confirm');
     if (!sheet.open) sheet.showModal();
+    if (opts.auto) run();
   }
 
   /* ---------------------------------------------------------- install everything */

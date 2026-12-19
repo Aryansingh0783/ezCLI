@@ -43,6 +43,7 @@ import './features/browser';
 import './features/models';
 import './features/graphify';
 import './features/installer';
+import './features/hermes-guide';
 import './features/transcripts';
 import './features/git-actions';
 import './features/compare';
