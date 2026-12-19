@@ -1,7 +1,8 @@
 //! Finds model files (GGUF) already on this PC, whoever downloaded them, so they can be run with a plain
 //! llama.cpp build: no LM Studio and no Ollama needed.
 //!
-//! The scan only reads directory listings and file sizes. It never opens, runs or uploads a file.
+//! The scan reads directory listings, file sizes and the first 8 bytes of each model file (its GGUF header). It never
+//! runs or uploads a file.
 
 use crate::lock::LockExt;
 use serde::Serialize;
@@ -38,6 +39,8 @@ pub fn set_extra(folders: &[String]) {
 
 const MIN_BYTES: u64 = 50 * 1024 * 1024;
 const MAX_FOUND: usize = 500;
+/// Unreadable files listed at most, so a folder of broken downloads cannot crowd out the usable models.
+const MAX_UNREADABLE: usize = 100;
 const SKIP_DIRS: &[&str] = &[
     "node_modules", ".git", "target", "windows", "program files", "program files (x86)", "$recycle.bin", "system volume information",
     "appdata\\local\\temp", "proc", "sys", "dev", "__pycache__", ".cargo", ".rustup", ".npm", ".venv", "venv", "site-packages", "library",
@@ -188,13 +191,18 @@ fn skip_dir(name: &str) -> bool {
     SKIP_DIRS.iter().any(|s| *s == l)
 }
 
+/// Only usable models count toward the cap: unreadable ones are capped on their own (`MAX_UNREADABLE`).
+fn full(out: &[Found]) -> bool {
+    out.iter().filter(|f| f.usable()).count() >= MAX_FOUND
+}
+
 fn walk(dir: &Path, depth: u32, started: &Instant, budget: Duration, seen_dirs: &mut HashSet<PathBuf>, out: &mut Vec<Found>) {
-    if depth == 0 || out.len() >= MAX_FOUND || started.elapsed() > budget {
+    if depth == 0 || full(out) || started.elapsed() > budget {
         return;
     }
     let Ok(rd) = std::fs::read_dir(dir) else { return };
     for e in rd.flatten() {
-        if out.len() >= MAX_FOUND || started.elapsed() > budget {
+        if full(out) || started.elapsed() > budget {
             return;
         }
         let path = e.path();
@@ -211,13 +219,18 @@ fn walk(dir: &Path, depth: u32, started: &Instant, budget: Duration, seen_dirs: 
         } else if usable(&name) {
             // symlinks (Hugging Face cache snapshots) point at the real blob: read through them
             let Ok(meta) = std::fs::metadata(&path) else { continue };
-            if meta.len() < MIN_BYTES {
+            let p = path.to_string_lossy().to_string();
+            if !safe_path(&p) {
                 continue;
             }
-            let p = path.to_string_lossy().to_string();
-            // a damaged or foreign file is listed with the reason, so it is never offered and then fails to load
-            if safe_path(&p) {
-                let problem = header_problem(&path).map(str::to_string);
+            // a damaged or foreign file is listed with the reason, so it is never offered and then fails to load; a
+            // small file is listed only then (a small readable one is a tokenizer test file, not a model)
+            let problem = header_problem(&path).map(str::to_string);
+            let small = meta.len() < MIN_BYTES;
+            if (small && problem.is_none()) || (problem.is_some() && out.iter().filter(|f| !f.usable()).count() >= MAX_UNREADABLE) {
+                continue;
+            }
+            {
                 out.push(Found { name: name.trim_end_matches(".gguf").trim_end_matches(".GGUF").to_string(), quant: quant_of(&name), source: source_of(&path), path: p, bytes: meta.len(), problem });
             }
         }
@@ -303,17 +316,21 @@ mod tests {
         big(&sub.join("error-page-Q4_K_M.gguf"), b"<!DOCTYPE html>");
         big(&sub.join("big-endian-Q4_K_M.gguf"), b"GGUF\x00\x00\x00\x03");
         std::fs::write(sub.join("tiny.gguf"), b"x").unwrap();
+        // small but readable: a tokenizer test file, not a model
+        std::fs::write(sub.join("ggml-vocab-llama.gguf"), b"GGUF\x03\x00\x00\x00vocab").unwrap();
         let mut out = Vec::new();
         walk(&dir, 6, &Instant::now(), Duration::from_secs(5), &mut HashSet::new(), &mut out);
         let _ = std::fs::remove_dir_all(&dir);
-        // only one file can be loaded; the four damaged ones are listed with their reason and never offered
+        // only one file can be loaded; the five damaged ones (a small one too) are listed with their reason and never offered
         let usable: Vec<&Found> = out.iter().filter(|f| f.usable()).collect();
         assert_eq!(usable.len(), 1);
         assert_eq!(usable[0].name, "good-Q4_K_M");
         assert_eq!(usable[0].quant, "Q4_K_M");
         let mut bad: Vec<(String, String)> = out.iter().filter_map(|f| f.problem.clone().map(|p| (f.name.clone(), p))).collect();
         bad.sort();
-        assert_eq!(bad.len(), 4, "{bad:?}");
+        assert_eq!(bad.len(), 5, "{bad:?}");
+        assert!(bad.iter().any(|(n, p)| n == "tiny" && p.contains("too short")));
+        assert!(!out.iter().any(|f| f.name == "ggml-vocab-llama"));
         assert!(bad.iter().any(|(n, p)| n == "preallocated-Q4_K_M" && p.contains("GGUF header")));
         assert!(bad.iter().any(|(n, p)| n == "error-page-Q4_K_M" && p.contains("GGUF header")));
         assert!(bad.iter().any(|(n, p)| n == "big-endian-Q4_K_M" && p.contains("version")));

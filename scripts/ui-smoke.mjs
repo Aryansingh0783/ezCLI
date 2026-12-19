@@ -181,6 +181,15 @@ if (direct) (async () => {
             if (!(await page.$('.models-body > *'))) problems.push(`${tag}: Models tab "${tabId}" is empty`);
             await overflow(`Models/${tabId}`);
           }
+          // the mock's unreadable file is listed with its reason and offers Delete, never Chat
+          const broken = await page.evaluate(() => {
+            window.ezcli.Models.tab = 'mine';
+            window.ezcli.Models.render();
+            const row = [...document.querySelectorAll('.models-body .mrow')].find((r) => r.querySelector('.merror'));
+            return row ? { text: row.querySelector('.merror').textContent, buttons: [...row.querySelectorAll('button')].map((b) => b.textContent.trim()) } : null;
+          });
+          if (!broken) problems.push(`${tag}: My models does not list the unreadable file with its reason`);
+          else if (!/^Cannot be loaded: /.test(broken.text) || broken.buttons.includes('Chat') || !broken.buttons.includes('Delete')) problems.push(`${tag}: the unreadable file's row is wrong: ${JSON.stringify(broken)}`);
           // llama.cpp already installed: the panel offers update/reinstall, and a model file is deleted only on a second click
           const buttons = await page.evaluate(async () => {
             window.ezcli.Models.llama = { installed: true, plan: '', path: '/x/llama-cli', version: 'b6000' };
