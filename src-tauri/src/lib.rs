@@ -774,7 +774,7 @@ async fn agent_models(agent_id: String, folders: Option<Vec<String>>, state: Sta
             local_models::set_extra(&f);
         }
         let list = tauri::async_runtime::spawn_blocking(|| local_models::scan(false)).await.map_err(|e| e.to_string())?;
-        let ids: Vec<String> = list.into_iter().map(|f| f.path).collect();
+        let ids: Vec<String> = list.into_iter().filter(local_models::Found::usable).map(|f| f.path).collect();
         state.catalogs.lock_ok().insert(agent_id, ids.clone());
         return Ok(ids);
     }
@@ -1007,7 +1007,8 @@ async fn lms_action(action: String, model: Option<String>, gpu: Option<String>, 
 async fn local_models_scan(folders: Vec<String>, deep: bool, state: State<'_, AppState>) -> Result<Vec<local_models::Found>, String> {
     local_models::set_extra(&folders);
     let found = tauri::async_runtime::spawn_blocking(move || local_models::scan(deep)).await.map_err(|e| e.to_string())?;
-    state.catalogs.lock_ok().insert("gguf".to_string(), found.iter().map(|f| f.path.clone()).collect());
+    // only files llama.cpp can load can be started; unreadable ones are returned for the list, with their reason
+    state.catalogs.lock_ok().insert("gguf".to_string(), found.iter().filter(|f| f.usable()).map(|f| f.path.clone()).collect());
     Ok(found)
 }
 

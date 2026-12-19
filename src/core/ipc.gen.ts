@@ -171,6 +171,7 @@ export interface Found {
   bytes: number;
   quant: string;
   source: string;
+  problem: string | null;
 }
 
 /** `media::Frame` in src-tauri/src/media.rs */

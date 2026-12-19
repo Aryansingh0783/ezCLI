@@ -647,6 +647,16 @@ export const Models = {
   mineTab() {
     const $e = (t, p, ...k) => this.el(t, p, ...k);
     const rows = this.pc.found.map((m) => {
+      // a file llama.cpp cannot read is listed with the reason instead of a Chat button, so it is never started
+      if (m.problem) {
+        return $e(
+          'div',
+          { class: 'mrow', title: m.path },
+          $e('div', { class: 'mrow-main' }, $e('div', { class: 'mrow-name', text: m.name }), $e('div', { class: 'mrow-meta', text: [m.quant, this.fmtSize(m.bytes), m.source].filter(Boolean).join(' · ') }), $e('div', { class: 'merror', text: `Cannot be loaded: ${m.problem}. Download it again, or delete it.` })),
+          this.confirmDel === m.path && this.btn('Keep', { 'data-gguf-del-no': true }),
+          this.btn(this.confirmDel === m.path ? 'Delete the file?' : 'Delete', { 'data-gguf-del': m.path, title: 'Delete this unreadable file from your PC' })
+        );
+      }
       const f = this.fit(m.bytes);
       const meta = [m.quant, this.fmtSize(m.bytes), m.source, /abliterat|uncensor|dolphin/i.test(m.name) ? 'uncensored' : '', this.forkOnly(m.name) ? 'custom format: likely needs a llama.cpp fork' : ''].filter(Boolean).join(' · ');
       return $e(
@@ -743,7 +753,8 @@ export const Models = {
       t.setAttribute('aria-selected', String(on));
     });
     const mine = d.querySelector('[data-tab="mine"] .mcount');
-    if (mine) mine.textContent = this.pc.found.length ? String(this.pc.found.length) : '';
+    const usable = this.pc.found.filter((m) => !m.problem).length;
+    if (mine) mine.textContent = usable ? String(usable) : '';
     d.querySelector('.models-setup').replaceChildren(...[this.runtimeNote()].filter(Boolean));
     const kids = this.tab === 'mine' ? this.mineTab() : this.tab === 'lmstudio' ? this.lmstudioTab() : this.tab === 'uncensored' ? this.uncensoredTab() : this.discoverTab();
     body.replaceChildren(...kids.filter(Boolean));

@@ -61,7 +61,7 @@ export function mockScript(agentList) {
     llama_status: { installed: false, path: '', plan: 'the Vulkan build' },
     pc_selftest: { platform: 'linux', screenshot: { ok: false, detail: 'No screenshot tool is installed. Install a screenshot tool: maim or scrot.' }, input: { ok: true, detail: 'Mouse and keyboard are driven with xdotool.' } },
     detect_system_profile: { logicalCpuCores: 8, totalMemoryGib: 32, gpuName: 'Demo GPU', gpuVramMib: 12288 },
-    local_models_scan: [{ path: '/m/a-Q4_K_M.gguf', name: 'a-Q4_K_M', bytes: 5e9, quant: 'Q4_K_M', source: 'Downloads' }],
+    local_models_scan: [{ path: '/m/a-Q4_K_M.gguf', name: 'a-Q4_K_M', bytes: 5e9, quant: 'Q4_K_M', source: 'Downloads', problem: null }, { path: '/m/broken-Q4_K_M.gguf', name: 'broken-Q4_K_M', bytes: 4e9, quant: 'Q4_K_M', source: 'Downloads', problem: 'the file does not start with a GGUF header' }],
     llama_latest: 'b9999',
     model_delete: '/m/a-Q4_K_M.gguf',
     hub_default_dir: '/home/demo/.ezcli/models',
@@ -181,6 +181,15 @@ if (direct) (async () => {
             if (!(await page.$('.models-body > *'))) problems.push(`${tag}: Models tab "${tabId}" is empty`);
             await overflow(`Models/${tabId}`);
           }
+          // the mock's unreadable file is listed with its reason and offers Delete, never Chat
+          const broken = await page.evaluate(() => {
+            window.ezcli.Models.tab = 'mine';
+            window.ezcli.Models.render();
+            const row = [...document.querySelectorAll('.models-body .mrow')].find((r) => r.querySelector('.merror'));
+            return row ? { text: row.querySelector('.merror').textContent, buttons: [...row.querySelectorAll('button')].map((b) => b.textContent.trim()) } : null;
+          });
+          if (!broken) problems.push(`${tag}: My models does not list the unreadable file with its reason`);
+          else if (!/^Cannot be loaded: /.test(broken.text) || broken.buttons.includes('Chat') || !broken.buttons.includes('Delete')) problems.push(`${tag}: the unreadable file's row is wrong: ${JSON.stringify(broken)}`);
           // llama.cpp already installed: the panel offers update/reinstall, and a model file is deleted only on a second click
           const buttons = await page.evaluate(async () => {
             window.ezcli.Models.llama = { installed: true, plan: '', path: '/x/llama-cli', version: 'b6000' };
