@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  A calm desktop window for Claude Code, Codex, OpenCode, Antigravity, Gemini CLI, Ollama and Freebuff.
+  A calm desktop window for Hermes Agent, Claude Code, Codex, OpenCode, Antigravity, Gemini CLI, Ollama and Freebuff.
 </p>
 
 ---
@@ -61,8 +61,8 @@ prompt on several agents at once.
 
 **What is underneath**
 
-- Claude Code, Codex, OpenCode, DeepSeek, Gemini CLI, Antigravity, Freebuff and Ollama, each
-  as its own CLI in its own terminal, in any folder.
+- Hermes Agent (the default), Claude Code, Codex, OpenCode, DeepSeek, Gemini CLI, Antigravity,
+  Freebuff and Ollama, each as its own CLI in its own terminal, in any folder.
 - Compare mode, team chat, a file and diff explorer, session search and resume, slash
   commands with suggestions, clickable file paths in the output, find in output, and a
   second-brain map of your projects that opens in Obsidian.
@@ -147,7 +147,9 @@ access. During onboarding it checks which CLI commands are installed and whether
 a local sign-in or API-key configuration is present. It does not inspect your
 subscription, balance, or provider account.
 
-If no ready Claude Code or Codex backend is found, ezCLI recommends the first
+**Hermes Agent** (Nous Research, MIT) is the default agent: when it is installed it is
+recommended first, and a first run without it opens on its card, one click from installing it.
+Otherwise, if no ready Claude Code or Codex backend is found, ezCLI recommends the first
 installed free agent instead of sending you to a known paid-plan gate. A
 **Free** badge means that the CLI has a route that does not require a paid
 plan, it does not mean that every model supplied by an optional connected
@@ -155,6 +157,7 @@ provider is free.
 
 | Backend | Free route | PC control | Install / setup |
 | --- | --- | --- | --- |
+| Hermes Agent | Yes. Its Model menu lists the models Ollama and LM Studio already serve on this PC, plus a llama.cpp server on port 8080 (`llama-server --jinja -c 65536`, Hermes needs a 64k context) and whatever provider you set with `hermes model`. Continue reopens its latest session. | No | `irm https://hermes-agent.nousresearch.com/install.ps1 \| iex` (Linux/macOS: its `install.sh`) |
 | OpenCode | Yes. It includes key-free models and can also use connected providers or local Ollama. Its Model menu is refreshed from `opencode models`. | Yes | `npm install -g opencode-ai` |
 | Antigravity CLI | Yes, with a personal Google-account sign-in. It is the supported personal-Google route. The Antigravity desktop app does not include this CLI. | No | `irm https://antigravity.google/cli/install.ps1 \| iex` |
 | Gemini CLI | Paste a free Gemini API key in the session's setup field (ezCLI stores it in `~/.gemini/.env`). Personal Google login is not supported; use Antigravity CLI for that. | No | `npm install -g @google/gemini-cli` |

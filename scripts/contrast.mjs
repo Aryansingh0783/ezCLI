@@ -17,8 +17,8 @@ import { agents, mockScript, serve } from './ui-smoke.mjs';
 const args = process.argv.slice(2);
 const weak = args.includes('--weak');
 const named = args.find((a) => !a.startsWith('--'));
-const PALETTES = (named || 'claude,claude-dark,daylight,mist,grape,sunset,forest,midnight,nebula,ocean').split(',');
-const DARK = new Set(['midnight', 'nebula', 'ocean', 'claude-dark']);
+const PALETTES = (named || 'hermes,hermes-light,claude,claude-dark,daylight,mist,grape,sunset,forest,midnight,nebula,ocean').split(',');
+const DARK = new Set(['midnight', 'nebula', 'ocean', 'claude-dark', 'hermes']);
 const LOCAL_MODEL = 'M:\\AI\\models\\Qwen3.8-27B-Uncensored-Q4_K_M.gguf';
 /** Each screen: the sidebar button, a name, and the dialog that button must open. */
 const SCREENS = [
@@ -138,7 +138,7 @@ const SCAN = () => {
 async function fresh(palette) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.addInitScript(mockScript(agents));
-  await page.addInitScript(([p, dark]) => { try { localStorage.setItem('ezcli.v2', JSON.stringify({ palette: p, theme: dark ? 'dark' : 'light' })); } catch { /* no storage */ } }, [palette, DARK.has(palette)]);
+  await page.addInitScript(([p, dark]) => { try { localStorage.setItem('ezcli.v2', JSON.stringify({ palette: p, theme: dark ? 'dark' : 'light', hermesLook: true })); } catch { /* no storage */ } }, [palette, DARK.has(palette)]);
   await page.goto(url);
   await page.waitForTimeout(600);
   for (const t of ['text=/explore on my own/', 'text=/^Not now$/']) { const e = await page.$(t); if (e) await e.click({ timeout: 1500 }).catch(() => {}); }

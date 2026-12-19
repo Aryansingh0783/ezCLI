@@ -15,8 +15,8 @@ if (!out) throw new Error('usage: node scripts/shots.mjs <out-dir> [palette,...]
 fs.mkdirSync(out, { recursive: true });
 // pictures left by an earlier run would be mistaken for this run's when two folders are compared
 for (const f of fs.readdirSync(out)) if (f.endsWith('.png')) fs.rmSync(path.join(out, f));
-const PALETTES = (process.argv[3] || 'claude,claude-dark,midnight,daylight').split(',');
-const DARK = new Set(['midnight', 'nebula', 'ocean', 'claude-dark']);
+const PALETTES = (process.argv[3] || 'hermes,hermes-light,claude,claude-dark,midnight,daylight').split(',');
+const DARK = new Set(['midnight', 'nebula', 'ocean', 'claude-dark', 'hermes']);
 const SIZES = [[1440, 900], [980, 700]];
 const LOCAL_MODEL = 'M:\\AI\\models\\Qwen3.8-27B-Uncensored-Q4_K_M.gguf';
 
@@ -48,7 +48,7 @@ const browser = await chromium.launch(process.env.PW_CHROME ? { executablePath: 
 async function fresh(palette, w, h) {
   const page = await browser.newPage({ viewport: { width: w, height: h } });
   await page.addInitScript(mockScript(agents));
-  await page.addInitScript(([p, dark]) => { try { localStorage.setItem('ezcli.v2', JSON.stringify({ palette: p, theme: dark ? 'dark' : 'light' })); } catch { /* no storage */ } }, [palette, DARK.has(palette)]);
+  await page.addInitScript(([p, dark]) => { try { localStorage.setItem('ezcli.v2', JSON.stringify({ palette: p, theme: dark ? 'dark' : 'light', hermesLook: true })); } catch { /* no storage */ } }, [palette, DARK.has(palette)]);
   await page.goto(url);
   await page.waitForTimeout(700);
   for (const t of ['text=/explore on my own/', 'text=/^Not now$/']) {

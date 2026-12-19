@@ -82,6 +82,9 @@ fn prepare_unix(command_line: &str) -> String {
     if trimmed.contains("ollama.com/install.ps1") {
         return OLLAMA_UNIX.to_string();
     }
+    if trimmed.contains(HERMES_PS1) {
+        return HERMES_UNIX.to_string();
+    }
     trimmed.to_string()
 }
 
@@ -97,6 +100,9 @@ pub fn display(command_line: &str) -> String {
     }
     if trimmed.contains("ollama.com/install.ps1") {
         return "curl -fsSL https://ollama.com/install.sh | sh".to_string();
+    }
+    if trimmed.contains(HERMES_PS1) {
+        return HERMES_UNIX.to_string();
     }
     trimmed.to_string()
 }
@@ -122,6 +128,11 @@ if [ ! -w "$prefix/lib" ] && [ ! -w "$prefix" ]; then
   mkdir -p "$HOME/.local/bin" "$HOME/.local/lib"
   echo "npm's global folder ($prefix) is not writable, installing into $HOME/.local instead."
 fi"#;
+
+/// Hermes Agent's Windows installer, as `agents.json` spells it, and its Linux/macOS script. With no terminal to
+/// answer its optional questions, `--non-interactive` skips those stages instead of waiting on them.
+const HERMES_PS1: &str = "hermes-agent.nousresearch.com/install.ps1";
+const HERMES_UNIX: &str = "curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash -s -- --non-interactive";
 
 /// Ollama's own Linux script needs root. A GUI app has no terminal to type a sudo password into, so
 /// use root directly, a graphical polkit prompt, or passwordless sudo, and otherwise say what to run.
@@ -387,6 +398,9 @@ mod tests {
     fn unix_installs_use_the_unix_scripts() {
         assert_eq!(prepare("irm https://antigravity.google/cli/install.ps1 | iex"), "curl -fsSL https://antigravity.google/cli/install.sh | bash");
         assert!(prepare("irm https://ollama.com/install.ps1 | iex").contains("install.sh"));
+        let hermes = "irm https://hermes-agent.nousresearch.com/install.ps1 | iex";
+        assert_eq!(prepare(hermes), "curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash -s -- --non-interactive");
+        assert_eq!(display(hermes), prepare(hermes));
         let p = prepare("npm install -g opencode-ai");
         assert!(p.contains("command -v npm"));
         assert!(p.trim_end().ends_with("npm install -g opencode-ai --allow-scripts=opencode-ai"));

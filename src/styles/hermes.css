@@ -1,0 +1,357 @@
+/* Hermes skin: ezCLI drawn in Hermes Desktop's "Portal" design language (apps/desktop/DESIGN.md in
+ * NousResearch/hermes-agent). Navy, flat and layered: depth comes from thin ink layers and hairlines,
+ * only floating things cast a shadow. One brand gesture, #0000F2, fills primary actions and selections;
+ * thin marks use the lighter brand ink. Oswald for names and titles, Mona Sans for every other line,
+ * JetBrains Mono for paths, ids and terminals. Radius by role: 3 control, 4 card, 6 chat surface,
+ * 8 floating, 9 panel. Loaded last and scoped to the two Hermes palettes, so every other palette keeps
+ * the terminal look. The fonts are OFL stand-ins, as in Hermes itself. */
+
+@font-face { font-family: 'Mona Sans'; font-style: normal; font-weight: 200 900; font-stretch: 75% 125%; font-display: swap;
+  src: url('/vendor/fonts/MonaSans-latin-wght.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Mona Sans'; font-style: normal; font-weight: 200 900; font-stretch: 75% 125%; font-display: swap;
+  src: url('/vendor/fonts/MonaSans-latin-ext-wght.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Oswald'; font-style: normal; font-weight: 200 700; font-display: swap;
+  src: url('/vendor/fonts/Oswald-latin-wght.woff2') format('woff2'); }
+
+/* ------------------------------------------------------------------ tokens */
+:root:root:root[data-palette^='hermes'] {
+  --h-blue: #0000f2;
+  --h-on-brand: #f2f2f2;
+  --h-display: 'Oswald', var(--h-sans);
+  --h-sans: 'Mona Sans', 'Inter Variable', system-ui, sans-serif;
+  --h-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --h-r-chip: 2px; --h-r-control: 3px; --h-r-card: 4px; --h-r-chat: 6px; --h-r-float: 8px; --h-r-panel: 9px;
+  --h-fast: 120ms; --h-med: 180ms;
+  --font-sans: var(--h-sans);
+  --claude-sans: var(--h-sans);
+  --claude-serif: var(--h-display);
+  --radius: var(--h-r-control);
+  --o-r: var(--h-r-control);
+}
+:root:root:root[data-palette='hermes'] {
+  --page: #08081c; --panel: #0a0a25; --rail-dark: #050419; --term-bg: #0a0a25;
+  --tint-a: #151a41; --tint-b: #131229; --tint-c: #171732; --tint-d: #1f1e31;
+  --ink: #f2f2f2; --ink-soft: color-mix(in srgb, #f2f2f2 70%, transparent); --ink-faint: color-mix(in srgb, #f2f2f2 60%, transparent);
+  --bg: #0a0a25; --text: #f2f2f2; --muted: color-mix(in srgb, #f2f2f2 66%, transparent); --faint: color-mix(in srgb, #f2f2f2 60%, transparent);
+  --surface: #0a0a25; --surface-2: color-mix(in srgb, #fff 5%, #0a0a25); --raised: color-mix(in srgb, #fff 9%, #0a0a25);
+  --line: color-mix(in srgb, #f2f2f2 10%, transparent);
+  --h-base: #f2f2f2;
+  --h-canvas: #08081c;      /* the rail column and window band */
+  --h-sidebar: #050419;     /* the chat sidebar */
+  --h-stage: #0a0a25;       /* the conversation stage */
+  --h-card: #151a41;        /* cards of grouped rows */
+  --h-composer: #171732;    /* the composer card */
+  --h-bubble: #2a2b44;      /* your own message */
+  --h-slab: #21222c;        /* New chat slab, selected session pill */
+  --h-floating: #0d0d1e;    /* menus, dialogs, popovers: solid */
+  --h-brand-ink: #8585ff;   /* thin brand marks on navy */
+  --h-online: color-mix(in srgb, #00f279 60%, transparent);
+  --h-agent-from: rgb(64 72 255 / 0.28); --h-agent-to: rgb(44 50 195 / 0.18); --h-agent-rim: rgb(133 138 255 / 0.42);
+  --h-shadow: 0 16px 48px rgb(0 0 0 / 0.5);
+}
+:root:root:root[data-palette='hermes-light'] {
+  --page: #f2f2f2; --panel: #ffffff; --rail-dark: #f2f2f2; --term-bg: #ffffff;
+  --tint-a: #ececf4; --tint-b: #f3f3f6; --tint-c: #ebebf3; --tint-d: #e6e6f0;
+  --ink: #12122a; --ink-soft: color-mix(in srgb, #12122a 80%, transparent); --ink-faint: color-mix(in srgb, #12122a 64%, transparent);
+  --bg: #ffffff; --text: #12122a; --muted: color-mix(in srgb, #12122a 72%, transparent); --faint: color-mix(in srgb, #12122a 64%, transparent);
+  --surface: #ffffff; --surface-2: #f6f6fa; --raised: #ffffff;
+  --line: color-mix(in srgb, #12122a 10%, transparent);
+  --h-base: #12122a;
+  --h-canvas: #ebebf1;
+  --h-sidebar: #f7f7f9;
+  --h-stage: #ffffff;
+  --h-card: color-mix(in srgb, #000 5%, #ffffff);
+  --h-composer: #ffffff;
+  --h-bubble: #ececf4;
+  --h-slab: color-mix(in srgb, #12122a 5%, #ffffff);
+  --h-floating: #ffffff;
+  --h-brand-ink: #0000f2;
+  --h-online: #0f6d4a;
+  --h-agent-from: rgb(0 0 242 / 0.10); --h-agent-to: rgb(0 0 242 / 0.05); --h-agent-rim: rgb(0 0 242 / 0.28);
+  --h-shadow: 0 12px 36px rgb(18 20 38 / 0.14);
+}
+:root:root:root[data-palette^='hermes'] {
+  --h-ink-4: color-mix(in srgb, var(--h-base) 4%, transparent);
+  --h-ink-5: color-mix(in srgb, var(--h-base) 5%, transparent);
+  --h-ink-7: color-mix(in srgb, var(--h-base) 7%, transparent);
+  --h-ink-10: color-mix(in srgb, var(--h-base) 10%, transparent);
+  --h-ink-14: color-mix(in srgb, var(--h-base) 14%, transparent);
+  --h-ink-24: color-mix(in srgb, var(--h-base) 24%, transparent);
+  --h-ink-60: color-mix(in srgb, var(--h-base) 60%, transparent);
+  --o-line: var(--h-ink-10);
+  --o-line-strong: var(--h-ink-14);
+  --o-wash: var(--h-ink-5);
+  --o-wash-2: var(--h-ink-10);
+  --brand: var(--h-brand-ink);
+}
+
+/* ------------------------------------------------------------------ type */
+:root:root:root[data-palette^='hermes'] :is(body, button, input, select, textarea) {
+  font-family: var(--h-sans); letter-spacing: 0.01em; font-feature-settings: normal;
+}
+:root:root:root[data-palette^='hermes'] body { font-size: 14px; font-weight: 500; background: var(--h-canvas); color: var(--text); }
+:root:root:root[data-palette^='hermes'] :is(code, pre, kbd, .mono, .head-crumb, .space-path, .statusbar, #statusbar, .xterm, .cm-body code, .cm-body pre) {
+  font-family: var(--h-mono);
+}
+
+/* ------------------------------------------------------------------ shell */
+:root:root:root[data-palette^='hermes'] .app-body { background: var(--h-canvas); }
+:root:root:root[data-palette^='hermes'] .tabbar { background: var(--h-canvas); border-bottom: 0; }
+:root:root:root[data-palette^='hermes'] .main {
+  background: var(--h-stage); border-radius: var(--h-r-panel) 0 0 0;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+:root:root:root[data-palette^='hermes'] :is(#statusbar, .statusbar) { background: var(--h-canvas); border-top: 0; color: var(--muted); }
+
+/* The sidebar is two columns, as in Hermes: a global rail of icon buttons, then the chat sidebar
+ * (wordmark, New chat, search, projects and sessions). features/hermes-shell.ts groups the rows. */
+:root:root:root[data-palette^='hermes'] .rail {
+  display: grid; grid-template-columns: 60px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+  padding: 0; gap: 0; background: var(--h-canvas); border-right: 0;
+}
+:root:root:root[data-palette^='hermes'] .rail-icons {
+  grid-column: 1; grid-row: 1; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 12px 0 14px; min-height: 0; overflow: hidden auto; scrollbar-width: none;
+}
+:root:root:root[data-palette^='hermes'] .rail-panel {
+  grid-column: 2; grid-row: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden auto;
+  padding: 18px 14px 14px; gap: 4px; background: var(--h-sidebar);
+  border-radius: var(--h-r-panel) var(--h-r-panel) 0 0; margin-top: 4px;
+  box-shadow: inset -1px 0 0 var(--h-ink-10);
+}
+:root:root:root[data-palette^='hermes'] .rail-panel > .grow { flex: 1 1 auto; }
+:root:root:root[data-palette^='hermes'] .rail-icons .rail-btn {
+  width: 40px; height: 40px; min-height: 40px; padding: 0; justify-content: center; border-radius: var(--h-r-float);
+  color: var(--h-ink-60) !important; background: transparent; transition: background var(--h-fast), color var(--h-fast);
+}
+:root:root:root[data-palette^='hermes'] .rail-icons .rail-btn svg { width: 19px; height: 19px; color: inherit; }
+:root:root:root[data-palette^='hermes'] .rail-icons .rail-btn:hover { background: var(--h-ink-7); color: var(--text) !important; }
+:root:root:root[data-palette^='hermes'] .rail-icons .rail-btn:is(.on, .active, [aria-pressed='true']) { background: var(--h-ink-10); color: var(--text) !important; }
+:root:root:root[data-palette^='hermes'] .rail-icons .rail-label { display: none; }
+:root:root:root[data-palette^='hermes'] .rail-icons .rail-btn:not(.rail-foot) + .rail-foot { margin-top: auto; }
+:root:root:root[data-palette^='hermes'] .rail-icons .rail-foot svg { width: 17px; height: 17px; }
+:root:root:root[data-palette^='hermes'] .rail-icons .rail-account {
+  width: 36px; height: 36px; min-height: 36px; padding: 0; justify-content: center; margin-top: 6px; border-radius: 50%;
+  background: transparent;
+}
+:root:root:root[data-palette^='hermes'] .rail-icons .rail-account .acct-text { display: none; }
+:root:root:root[data-palette^='hermes'] .rail-icons .acct-ini {
+  width: 30px; height: 30px; border-radius: 50%; font-size: 11px;
+  background: radial-gradient(circle at 35% 30%, #8585ff, var(--h-blue) 60%, #000062); color: var(--h-on-brand);
+}
+
+/* wordmark */
+:root:root:root[data-palette^='hermes'] .rail-wordmark { display: flex; align-items: flex-start; gap: 8px; padding: 0 4px 16px; }
+:root:root:root[data-palette^='hermes'] .rail-wordmark-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+:root:root:root[data-palette^='hermes'] .rail-wordmark-name {
+  font-family: var(--h-display); font-weight: 300; font-size: 30px; line-height: 1.05; letter-spacing: -1px; color: var(--text);
+}
+:root:root:root[data-palette^='hermes'] .rail-wordmark-sub {
+  font-family: var(--h-mono); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+}
+
+/* New chat: Hermes' "New Session" slab with its keycap */
+:root:root:root[data-palette^='hermes'] .rail-new {
+  height: 42px; min-height: 42px; padding: 0 12px; gap: 10px; border-radius: var(--h-r-card); border: 0;
+  background: var(--h-slab); color: var(--text); font-weight: 500; justify-content: flex-start; margin-bottom: 6px;
+}
+:root:root:root[data-palette^='hermes'] .rail-new:hover { background: color-mix(in srgb, var(--h-base) 8%, var(--h-slab)); }
+:root:root:root[data-palette^='hermes'] .rail-new > svg { color: var(--text); }
+:root:root:root[data-palette^='hermes'] .rail-new::after {
+  content: 'Ctrl Alt N'; margin-left: auto; font-family: var(--h-mono); font-size: 11px; padding: 2px 6px;
+  border-radius: var(--h-r-chip); background: var(--h-ink-4); box-shadow: inset 0 0 0 1px var(--h-ink-14); color: var(--muted);
+}
+:root:root:root[data-palette^='hermes'] .rail-search-btn { border-radius: var(--h-r-control); height: 34px; color: var(--muted) !important; }
+:root:root:root[data-palette^='hermes'] .rail-search-in {
+  border-radius: var(--h-r-control); background: var(--h-ink-4); border: 1px solid var(--h-ink-14); color: var(--text);
+}
+
+/* projects and sessions: rows, not boxes */
+:root:root:root[data-palette^='hermes'] .rail-panel :is(.space, .rail-session, .rail-add) {
+  border-radius: var(--h-r-card); min-height: 38px; height: auto; padding: 8px 12px; box-shadow: none; font-size: 14px;
+}
+:root:root:root[data-palette^='hermes'] .rail-panel .space.active {
+  background: linear-gradient(135deg, var(--h-agent-from), var(--h-agent-to));
+  box-shadow: inset 0 0 0 1px var(--h-agent-rim); border-radius: var(--h-r-card);
+}
+:root:root:root[data-palette^='hermes'] .rail-panel .space-ini {
+  border-radius: 50%; width: 26px; height: 26px; font-size: 10px; color: var(--h-on-brand);
+  background: radial-gradient(circle at 35% 30%, #8585ff, var(--h-blue) 62%, #000062);
+}
+:root:root:root[data-palette^='hermes'] .rail-panel .space:hover:not(.active),
+:root:root:root[data-palette^='hermes'] .rail-panel .rail-session:hover:not(.active) { background: var(--h-ink-7); }
+:root:root:root[data-palette^='hermes'] .rail-panel .rail-session.active {
+  background: var(--h-slab); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.35);
+}
+:root:root:root[data-palette^='hermes'] .rail-panel .rail-session { padding-left: 16px; }
+:root:root:root[data-palette^='hermes'] .rail-sessions-head {
+  font-family: var(--h-sans); font-size: 13px; letter-spacing: 0.01em; text-transform: none; color: var(--muted); padding: 12px 6px 6px;
+}
+:root:root:root[data-palette^='hermes'] .rail-panel .rail-add { border: 0; color: var(--muted) !important; background: transparent; }
+:root:root:root[data-palette^='hermes'] .rail-panel .rail-add:hover { background: var(--h-ink-7); }
+
+/* ----------------------------------------------------------------- header */
+:root:root:root[data-palette^='hermes'] .session-head { background: transparent; border-bottom: 1px solid var(--h-ink-10); }
+:root:root:root[data-palette^='hermes'] :is(.head-chip, .head-branch) {
+  border-radius: var(--h-r-control); border: 0; height: 26px; padding: 0 10px; font-size: 12px;
+  background: var(--h-ink-5); color: var(--muted);
+}
+:root:root:root[data-palette^='hermes'] .head-chip:hover:not(:disabled) { background: var(--h-ink-10); color: var(--text); }
+:root:root:root[data-palette^='hermes'] :is(.head-control, .head-connectors).granted {
+  background: color-mix(in srgb, var(--h-blue) 25%, transparent); color: var(--text); border: 0;
+}
+
+/* ------------------------------------------------------------------- home */
+:root:root:root[data-palette^='hermes'] .home { background: transparent; }
+:root:root:root[data-palette^='hermes'] .dash-titles h1,
+:root:root:root[data-palette^='hermes'][data-layout] .home #homeTitle {
+  font-family: var(--h-display) !important; font-weight: 300 !important; font-size: 40px !important;
+  letter-spacing: -1px !important; line-height: 1.1;
+}
+:root:root:root[data-palette^='hermes'] .dash-titles h1::before { content: none; }
+:root:root:root[data-palette^='hermes'] .dash-sub { font-size: 14px; color: var(--muted); }
+:root:root:root[data-palette^='hermes'] .dash-section-head h2 {
+  font-family: var(--h-mono); font-size: 12px; letter-spacing: 0.06em; color: var(--muted); font-weight: 500;
+}
+:root:root:root[data-palette^='hermes'] .starter,
+:root:root:root[data-palette^='hermes'] .suggested-prompts button {
+  border-radius: var(--h-r-card); border: 0; background: var(--h-card); padding: 9px 14px; font-size: 14px; color: var(--text);
+}
+:root:root:root[data-palette^='hermes'] .starter::before { content: none; }
+:root:root:root[data-palette^='hermes'] .starter:hover,
+:root:root:root[data-palette^='hermes'] .suggested-prompts button:hover { background: color-mix(in srgb, var(--h-base) 7%, var(--h-card)); }
+
+/* --------------------------------------------------------------- composer */
+/* Hermes' composer card: solid, rounded 6, model row on top, and the spectrum edge along its floor. */
+:root:root:root[data-palette^='hermes'] :is(.composer-box, .composer),
+:root:root:root[data-palette^='hermes'] .home .dash-hero .composer-box,
+:root:root:root[data-palette^='hermes'][data-layout] #ptyComposer {
+  position: relative; border: 0 !important; border-radius: var(--h-r-chat) !important;
+  background: var(--h-composer) !important; box-shadow: var(--h-shadow) !important; overflow: visible;
+}
+:root:root:root[data-palette^='hermes'] .home .dash-hero .composer-box::after,
+:root:root:root[data-palette^='hermes'][data-layout] #ptyComposer::after {
+  content: ''; display: block !important; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; top: auto;
+  border-radius: 0 0 var(--h-r-chat) var(--h-r-chat); pointer-events: none; opacity: 1; animation: none; inset: auto 0 0 0;
+  background: linear-gradient(90deg, var(--h-blue) 0%, #4b1a65 38%, #aa1515 62%, #ddd61c 100%);
+}
+:root:root:root[data-palette^='hermes'] :is(.composer-box, #ptyComposer):focus-within {
+  box-shadow: var(--h-shadow), 0 0 0 2px var(--h-brand-ink) !important;
+}
+:root:root:root[data-palette^='hermes'] :is(#homeInput, #ptyComposer textarea) { font-family: var(--h-sans); font-size: 15px; line-height: 1.47; }
+:root:root:root[data-palette^='hermes'] :is(#homeInput, #ptyComposer textarea)::placeholder { color: var(--muted); }
+:root:root:root[data-palette^='hermes'][data-layout] .home .pill-pick,
+:root:root:root[data-palette^='hermes'] .pill-pick {
+  border: 0; border-radius: var(--h-r-control); background: var(--h-ink-5); min-height: 28px; padding: 0 10px; color: var(--text);
+}
+:root:root:root[data-palette^='hermes'] .pill-pick:hover { background: var(--h-ink-10); }
+:root:root:root[data-palette^='hermes'] .pill-cap { font-family: var(--h-mono); font-size: 10.5px; letter-spacing: 0.04em; }
+:root:root:root[data-palette^='hermes'] .pill-val { font-family: var(--h-mono); font-size: 12px; }
+/* the one brand gesture: Send is the primary action */
+:root:root:root[data-palette^='hermes'] .send-btn {
+  border-radius: var(--h-r-control); background: var(--h-blue) !important; color: var(--h-on-brand) !important; border: 0;
+}
+:root:root:root[data-palette^='hermes'] .send-btn:hover { background: color-mix(in srgb, var(--h-blue) 86%, var(--h-base)) !important; }
+:root:root:root[data-palette^='hermes'] .send-btn:disabled { opacity: 0.4; }
+:root:root:root[data-palette^='hermes'] .composer-status::before { content: '● '; color: var(--h-online); }
+:root:root:root[data-palette^='hermes'][data-layout] #ptyComposer :is(.composer-meta, .web-btn, .composer-mode, .composer-more, .chip) {
+  border-radius: var(--h-r-control) !important; border-color: transparent !important; background: var(--h-ink-5);
+}
+
+/* ------------------------------------------------------------------- chat */
+:root:root:root[data-palette^='hermes'] .chat-col { font-size: 14.5px; line-height: 1.6; }
+:root:root:root[data-palette^='hermes'] :is(.cm-body, [data-layout] .cm-body) { font-family: var(--h-sans); font-size: 14.5px; }
+:root:root:root[data-palette^='hermes'] .cm-ai::before { content: none; }
+:root:root:root[data-palette^='hermes'] .cm-user { padding: 0; border: 0; background: transparent; display: flex; justify-content: flex-end; }
+:root:root:root[data-palette^='hermes'] .cm-user .cm-bubble,
+:root:root:root[data-palette^='hermes'][data-layout] .cm-bubble {
+  border: 0; border-radius: var(--h-r-float) !important; background: var(--h-bubble); padding: 12px 16px; max-width: 75%;
+}
+:root:root:root[data-palette^='hermes'] :is(.cm-tools, .cm-think, .cm-warn, .cm-ask, .cm-stop, .cm-note) {
+  border: 0; border-radius: var(--h-r-chat); background: var(--h-card);
+}
+:root:root:root[data-palette^='hermes'] .cm-tools > summary {
+  border: 0; border-radius: var(--h-r-chat); background: color-mix(in srgb, var(--h-blue) 14%, var(--h-card));
+  font-family: var(--h-mono); font-size: 12.5px; color: var(--text);
+}
+:root:root:root[data-palette^='hermes'] .cm-tools > summary::before { content: '✓'; color: var(--h-brand-ink); font-weight: 600; }
+:root:root:root[data-palette^='hermes'] .cm-tools[open] > summary::before { content: '✓'; }
+:root:root:root[data-palette^='hermes'] :is(.cm pre, .cm-body pre) { border: 0; border-radius: var(--h-r-card); background: var(--h-ink-5); }
+
+/* the terminal pane sits on the stage like a chat surface */
+:root:root:root[data-palette^='hermes'][data-layout] :is(.term-host, .term-wrap, .terminal-panel, .term-hosts, .term-hosts > *) {
+  border-radius: var(--h-r-chat) !important; border-color: var(--h-ink-10) !important;
+}
+
+/* ----------------------------------------------------------------- dialogs */
+:root:root:root[data-palette^='hermes'] dialog.sheet,
+:root:root:root[data-palette^='hermes'][data-layout] dialog.sheet {
+  border: 1px solid var(--h-ink-10); border-radius: var(--h-r-float) !important; background: var(--h-floating); box-shadow: var(--h-shadow);
+}
+:root:root:root[data-palette^='hermes'] dialog.sheet::backdrop { background: rgb(0 0 0 / 0.5); }
+:root:root:root[data-palette^='hermes'] dialog.sheet h2,
+:root:root:root[data-palette^='hermes'][data-layout] :is(#settingsSheet, .models-sheet, #createSheet, #usageSheet) h2 {
+  font-family: var(--h-display) !important; font-weight: 300 !important; font-size: 30px !important;
+  letter-spacing: -1px !important; border-bottom: 0; padding: 0 0 8px;
+}
+:root:root:root[data-palette^='hermes'] dialog.sheet h2::before { content: none; }
+:root:root:root[data-palette^='hermes'] :is(.sheet h3, [data-layout] #settingsSheet h3) {
+  font-family: var(--h-mono) !important; font-size: 12px !important; letter-spacing: 0.06em !important; color: var(--muted);
+}
+:root:root:root[data-palette^='hermes'] dialog.sheet::after { background: var(--h-floating); border-top-color: var(--h-ink-10); font-family: var(--h-mono); }
+:root:root:root[data-palette^='hermes'] #settingsSheet .settings-section { border-bottom-color: var(--h-ink-10); }
+:root:root:root[data-palette^='hermes'] #settingsSheet .settings-nav button:is(.on, .active, [aria-selected='true']) {
+  background: var(--h-ink-10); box-shadow: none;
+}
+:root:root:root[data-palette^='hermes'][data-layout] :is(.models-sheet, #createSheet, #usageSheet, #settingsSheet) :is(div, section, article, button, input, select, textarea, summary, label, a) {
+  border-radius: var(--h-r-control) !important;
+}
+:root:root:root[data-palette^='hermes'][data-layout] :is(.mcard, .mrow, .agent-card, .agent-tile, .theme-preset) { border-radius: var(--h-r-card) !important; }
+
+/* ---------------------------------------------------------------- controls */
+:root:root:root[data-palette^='hermes'] .btn { border-radius: var(--h-r-control); font-weight: 600; font-size: 13px; }
+:root:root:root[data-palette^='hermes'] .btn.primary {
+  background: var(--h-blue); color: var(--h-on-brand); border-color: transparent;
+}
+:root:root:root[data-palette^='hermes'] .btn.primary:hover { background: color-mix(in srgb, var(--h-blue) 86%, var(--h-base)); }
+:root:root:root[data-palette^='hermes'] :is(input[type='text'], input[type='search'], input:not([type]), select, textarea):not(#homeInput):not(#ptyComposer textarea) {
+  border-radius: var(--h-r-control); background: var(--h-ink-4); border-color: var(--h-ink-24);
+}
+:root:root:root[data-palette^='hermes'] .menu {
+  border-radius: var(--h-r-float); border: 1px solid var(--h-ink-14); background: var(--h-floating); box-shadow: var(--h-shadow);
+}
+:root:root:root[data-palette^='hermes'] .menu button:hover { background: var(--h-ink-7); }
+:root:root:root[data-palette^='hermes'] :is(.agent-card.selected, .backend-choice.selected) {
+  background: linear-gradient(135deg, var(--h-agent-from), var(--h-agent-to)); box-shadow: inset 0 0 0 1px var(--h-agent-rim);
+}
+:root:root:root[data-palette^='hermes'] .free-badge {
+  border-radius: var(--h-r-chip); font-family: var(--h-mono); font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase;
+}
+:root:root:root[data-palette^='hermes'] :focus-visible { outline: 2px solid var(--h-brand-ink); outline-offset: 1px; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root:root:root[data-palette^='hermes'] * { transition: none !important; }
+}
+
+/* Outside the Hermes palettes the sidebar groups are invisible to layout and the wordmark is hidden. */
+:root:not([data-palette^='hermes']) :is(.rail-panel, .rail-icons) { display: contents; }
+:root:not([data-palette^='hermes']) .rail-wordmark { display: none; }
+
+/* ---- proportions: Hermes' rail (60) plus its chat sidebar (300) */
+:root:root:root[data-palette^='hermes'][data-layout] { --rail-w: 360px; }
+:root:root:root[data-palette^='hermes'][data-layout] .rail { width: var(--rail-w); }
+:root:root:root[data-palette^='hermes'][data-layout] .rail-icons .rail-btn svg { width: 20px !important; height: 20px !important; }
+:root:root:root[data-palette^='hermes'][data-layout] .rail-new svg {
+  width: 18px; height: 18px; padding: 0; border-radius: 0; background: transparent; color: var(--text); stroke-width: 1.8;
+}
+:root:root:root[data-palette^='hermes'][data-layout] .rail-new span { flex: 1; text-align: left; }
+:root:root:root[data-palette^='hermes'][data-layout] .rail-panel .space::before { display: none; }
+:root:root:root[data-palette^='hermes'][data-layout] .rail-panel :is(.space, .rail-session).active { border-radius: var(--h-r-card); }
+:root:root:root[data-palette^='hermes'][data-layout] .rail-icons .rail-btn svg { padding: 0 !important; }
+:root:root:root[data-palette^='hermes'][data-layout] .rail-panel .space-ini { color: var(--h-on-brand) !important; }
+/* medium windows (Hermes' 640–1023 class): a narrower chat sidebar keeps the stage usable */
+@media (max-width: 1023.98px) {
+  :root:root:root[data-palette^='hermes'][data-layout] { --rail-w: 300px; }
+}

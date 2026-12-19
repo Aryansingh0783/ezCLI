@@ -175,10 +175,7 @@ pub fn headless_argv(
         out.extend(m.args.clone());
     } else if let (Some(from), Some(cat)) = (&a.models_from, catalog) {
         if cat.iter().any(|c| c == model_id) {
-            if let Some(launch) = from.launch_args() {
-                out.extend(launch.iter().cloned());
-                out.push(model_id.to_string());
-            }
+            out.extend(catalog_model_args(from, model_id));
         }
     }
     out.extend(if allow_edits { h.edit.clone() } else { h.read_only.clone() });
@@ -351,6 +348,11 @@ pub fn load_agents(path: &Path) -> Result<Vec<AgentDef>> {
     let txt = std::fs::read_to_string(path).with_context(|| format!("read {}", path.display()))?;
     let mut file: AgentsFile = serde_json::from_str(&txt).context("parse agents.json")?;
     merge_builtin(&mut file.agents);
+    // Hermes Agent is the default agent, so it leads the list, also in a config written before it shipped.
+    if let Some(i) = file.agents.iter().position(|a| a.id == "hermes") {
+        let h = file.agents.remove(i);
+        file.agents.insert(0, h);
+    }
 
     let mut seen = std::collections::HashSet::new();
     let mut agents = Vec::with_capacity(file.agents.len());
@@ -694,7 +696,7 @@ fn safe_ollama_model_name(name: &str) -> bool {
 /// key first (`qwen/qwen3-8b (1 variant)  8B  qwen3  4.68 GB`). Only rows of the LLM section whose key is
 /// a plain model name are kept, so headers, summaries and errors can never become a launch argument. Also
 /// accepts the JSON form (`lms ls --json`).
-fn parse_lmstudio_catalog(stdout: &str) -> Vec<String> {
+pub(crate) fn parse_lmstudio_catalog(stdout: &str) -> Vec<String> {
     let safe = |n: &str| {
         !n.is_empty() && n.len() <= 200 && !n.starts_with('-') && !n.contains("..") && n.chars().all(|c| c.is_ascii_alphanumeric() || "._/:@-".contains(c))
     };
@@ -736,7 +738,7 @@ fn parse_lmstudio_catalog(stdout: &str) -> Vec<String> {
     out
 }
 
-fn parse_ollama_catalog(stdout: &str) -> Vec<String> {
+pub(crate) fn parse_ollama_catalog(stdout: &str) -> Vec<String> {
     let mut out: Vec<String> = stdout
         .lines()
         .filter_map(|line| {
@@ -1020,6 +1022,8 @@ fn well_known_cli_dirs() -> Vec<PathBuf> {
         // Antigravity CLI's installer puts agy.exe here and does not always
         // add it to PATH. (The Antigravity desktop app ships no CLI at all.)
         out.push(local.join("agy").join("bin"));
+        // Hermes Agent's installer stages `hermes` here and adds it to the user PATH, which a running app misses.
+        out.push(local.join("hermes").join("bin"));
     }
     out
 }
@@ -1131,6 +1135,45 @@ pub fn model_selection_is_valid(a: &AgentDef, model_id: &str, catalog: Option<&[
         || catalog.is_some_and(|models| models.iter().any(|model| model == model_id))
 }
 
+/// Hermes Agent's local-model catalog: models served on this PC by Ollama or LM Studio, offered as
+/// `ollama/<name>` and `lmstudio/<name>`. Ollama is reached through Hermes' custom OpenAI-compatible
+/// provider at its documented local endpoint; LM Studio has its own Hermes provider.
+pub const HERMES_LOCAL_CATALOG: &str = "hermes-local";
+pub const OLLAMA_OPENAI_URL: &str = "http://127.0.0.1:11434/v1";
+
+/// The arguments that launch a model the backend itself put in `from`'s catalog.
+fn catalog_model_args(from: &ModelsFrom, model_id: &str) -> Vec<String> {
+    if from.catalog.as_deref() == Some(HERMES_LOCAL_CATALOG) {
+        return hermes_local_args(model_id);
+    }
+    let mut out = Vec::new();
+    if let Some(launch) = from.launch_args() {
+        out.extend(launch.iter().cloned());
+        out.push(model_id.to_string());
+    }
+    out
+}
+
+/// `ollama/<name>` or `lmstudio/<name>` as Hermes flags; anything else launches nothing extra.
+pub fn hermes_local_args(model_id: &str) -> Vec<String> {
+    let v = |xs: &[&str]| xs.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+    match model_id.split_once('/') {
+        // Ollama ignores the key, but an OpenAI-compatible client may refuse an empty one.
+        Some(("ollama", m)) if !m.is_empty() => v(&["--provider", "custom", "--base-url", OLLAMA_OPENAI_URL, "--api-key", "ollama", "-m", m]),
+        Some(("lmstudio", m)) if !m.is_empty() => v(&["--provider", "lmstudio", "-m", m]),
+        _ => Vec::new(),
+    }
+}
+
+/// Tag each local model with the server that runs it, for Hermes' Model menu.
+pub fn hermes_local_ids(ollama: Vec<String>, lmstudio: Vec<String>) -> Vec<String> {
+    ollama
+        .into_iter()
+        .map(|m| format!("ollama/{m}"))
+        .chain(lmstudio.into_iter().map(|m| format!("lmstudio/{m}")))
+        .collect()
+}
+
 /// Build the launch argument list for a given effort/model/mode selection.
 /// A model id that isn't one of the static variants is accepted only if it
 /// appears in the catalog the backend itself fetched from the agent, so the
@@ -1151,10 +1194,7 @@ pub fn build_argv(
         out.extend(m.args.clone());
     } else if let (Some(from), Some(cat)) = (&a.models_from, catalog) {
         if cat.iter().any(|c| c == model_id) {
-            if let Some(launch) = from.launch_args() {
-                out.extend(launch.iter().cloned());
-                out.push(model_id.to_string());
-            }
+            out.extend(catalog_model_args(from, model_id));
         }
     }
     if let Some(m) = a.modes.iter().find(|v| v.id == mode_id) {
@@ -2208,5 +2248,40 @@ mod tests {
         // running the repair again changes nothing
         merge_builtin(&mut user);
         assert_eq!(user[0].modes.iter().find(|m| m.id == "gpu").unwrap().args, ["-ngl", "99"]);
+    }
+
+    #[test]
+    fn hermes_runs_local_models_through_its_own_providers() {
+        let hermes = serde_json::from_str::<AgentsFile>(BUILTIN).unwrap().agents.into_iter().find(|a| a.id == "hermes").unwrap();
+        let cat = hermes_local_ids(vec!["qwen3:8b".into()], vec!["google/gemma-3-12b".into()]);
+        assert_eq!(cat, ["ollama/qwen3:8b", "lmstudio/google/gemma-3-12b"]);
+        assert_eq!(
+            build_argv(&hermes, "default", "ollama/qwen3:8b", "", Some(&cat)),
+            ["chat", "--provider", "custom", "--base-url", OLLAMA_OPENAI_URL, "--api-key", "ollama", "-m", "qwen3:8b"]
+        );
+        assert_eq!(
+            build_argv(&hermes, "continue", "lmstudio/google/gemma-3-12b", "", Some(&cat)),
+            ["chat", "--provider", "lmstudio", "-m", "google/gemma-3-12b", "--continue"]
+        );
+        // not in the catalog the backend fetched: nothing is passed through
+        assert_eq!(build_argv(&hermes, "default", "ollama/other", "", Some(&cat)), ["chat"]);
+        assert!(hermes_local_args("ollama/").is_empty() && hermes_local_args("plain").is_empty());
+        assert!(model_selection_is_valid(&hermes, "default", Some(&cat)));
+        assert_eq!(
+            headless_argv(&hermes, "ollama/qwen3:8b", false, Some(&cat), Some("p.txt")).unwrap(),
+            ["chat", "--oneshot", "-Q", "--source", "tool", "--provider", "custom", "--base-url", OLLAMA_OPENAI_URL, "--api-key", "ollama", "-m", "qwen3:8b", "--query-file", "p.txt"]
+        );
+    }
+
+    #[test]
+    fn hermes_leads_the_agent_list_of_an_older_config() {
+        let dir = std::env::temp_dir().join(format!("ezcli-hermes-order-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("agents.json");
+        std::fs::write(&path, r#"{"agents":[{"id":"mine","command":"mine"}]}"#).unwrap();
+        let agents = load_agents(&path).unwrap();
+        assert_eq!(agents[0].id, "hermes");
+        assert!(agents.iter().any(|a| a.id == "mine"));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
