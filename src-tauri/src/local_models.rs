@@ -18,6 +18,15 @@ pub struct Found {
     pub quant: String,
     /// Where it was found, for the list ("LM Studio", "Hugging Face cache", "Downloads", …).
     pub source: String,
+    /// Why llama.cpp cannot load this file (see `header_problem`); `None` for a usable model. Unreadable files are
+    /// listed so the user can see why a file they have is not offered, but they never enter a model catalog.
+    pub problem: Option<String>,
+}
+
+impl Found {
+    pub fn usable(&self) -> bool {
+        self.problem.is_none()
+    }
 }
 
 /// Folders the user added; remembered for the model menu, which has no way to pass them.
@@ -206,9 +215,10 @@ fn walk(dir: &Path, depth: u32, started: &Instant, budget: Duration, seen_dirs: 
                 continue;
             }
             let p = path.to_string_lossy().to_string();
-            // a damaged or foreign file is left out: it could only be offered and then fail to load
-            if safe_path(&p) && header_problem(&path).is_none() {
-                out.push(Found { name: name.trim_end_matches(".gguf").trim_end_matches(".GGUF").to_string(), quant: quant_of(&name), source: source_of(&path), path: p, bytes: meta.len() });
+            // a damaged or foreign file is listed with the reason, so it is never offered and then fails to load
+            if safe_path(&p) {
+                let problem = header_problem(&path).map(str::to_string);
+                out.push(Found { name: name.trim_end_matches(".gguf").trim_end_matches(".GGUF").to_string(), quant: quant_of(&name), source: source_of(&path), path: p, bytes: meta.len(), problem });
             }
         }
     }
@@ -296,9 +306,17 @@ mod tests {
         let mut out = Vec::new();
         walk(&dir, 6, &Instant::now(), Duration::from_secs(5), &mut HashSet::new(), &mut out);
         let _ = std::fs::remove_dir_all(&dir);
-        assert_eq!(out.len(), 1);
-        assert_eq!(out[0].name, "good-Q4_K_M");
-        assert_eq!(out[0].quant, "Q4_K_M");
+        // only one file can be loaded; the four damaged ones are listed with their reason and never offered
+        let usable: Vec<&Found> = out.iter().filter(|f| f.usable()).collect();
+        assert_eq!(usable.len(), 1);
+        assert_eq!(usable[0].name, "good-Q4_K_M");
+        assert_eq!(usable[0].quant, "Q4_K_M");
+        let mut bad: Vec<(String, String)> = out.iter().filter_map(|f| f.problem.clone().map(|p| (f.name.clone(), p))).collect();
+        bad.sort();
+        assert_eq!(bad.len(), 4, "{bad:?}");
+        assert!(bad.iter().any(|(n, p)| n == "preallocated-Q4_K_M" && p.contains("GGUF header")));
+        assert!(bad.iter().any(|(n, p)| n == "error-page-Q4_K_M" && p.contains("GGUF header")));
+        assert!(bad.iter().any(|(n, p)| n == "big-endian-Q4_K_M" && p.contains("version")));
     }
 
     #[test]

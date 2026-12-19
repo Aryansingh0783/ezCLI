@@ -61,7 +61,7 @@ export function mockScript(agentList) {
     llama_status: { installed: false, path: '', plan: 'the Vulkan build' },
     pc_selftest: { platform: 'linux', screenshot: { ok: false, detail: 'No screenshot tool is installed. Install a screenshot tool: maim or scrot.' }, input: { ok: true, detail: 'Mouse and keyboard are driven with xdotool.' } },
     detect_system_profile: { logicalCpuCores: 8, totalMemoryGib: 32, gpuName: 'Demo GPU', gpuVramMib: 12288 },
-    local_models_scan: [{ path: '/m/a-Q4_K_M.gguf', name: 'a-Q4_K_M', bytes: 5e9, quant: 'Q4_K_M', source: 'Downloads' }],
+    local_models_scan: [{ path: '/m/a-Q4_K_M.gguf', name: 'a-Q4_K_M', bytes: 5e9, quant: 'Q4_K_M', source: 'Downloads', problem: null }, { path: '/m/broken-Q4_K_M.gguf', name: 'broken-Q4_K_M', bytes: 4e9, quant: 'Q4_K_M', source: 'Downloads', problem: 'the file does not start with a GGUF header' }],
     llama_latest: 'b9999',
     model_delete: '/m/a-Q4_K_M.gguf',
     hub_default_dir: '/home/demo/.ezcli/models',
