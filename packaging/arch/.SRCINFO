@@ -1,6 +1,6 @@
 pkgbase = ezcli-bin
 	pkgdesc = A desktop window for coding CLIs: Claude Code, Codex, OpenCode, Gemini, Ollama and more
-	pkgver = 5.16.0
+	pkgver = 5.16.1
 	pkgrel = 1
 	url = https://github.com/Aryansingh0783/ezCLI
 	arch = x86_64
@@ -10,12 +10,12 @@ pkgbase = ezcli-bin
 	depends = libayatana-appindicator
 	provides = ezcli
 	conflicts = ezcli
-	noextract = Loop_5.16.0_amd64.deb
+	noextract = Loop_5.16.1_amd64.deb
 	options = !strip
 	options = !debug
-	source = https://github.com/Aryansingh0783/ezCLI/releases/download/v5.16.0/Loop_5.16.0_amd64.deb
-	source = LICENSE::https://raw.githubusercontent.com/Aryansingh0783/ezCLI/v5.16.0/LICENSE
-	sha256sums = 78187c6dbfbba0534f0c40223f2dec8f78f31c77e871ef525b6b6f1db0fa5743
+	source = https://github.com/Aryansingh0783/ezCLI/releases/download/v5.16.1/Loop_5.16.1_amd64.deb
+	source = LICENSE::https://raw.githubusercontent.com/Aryansingh0783/ezCLI/v5.16.1/LICENSE
+	sha256sums = 82f0e408cfd766f7d957516e986cacc12299d9c69e9e453b3fd66e5a30433cee
 	sha256sums = 5e5d3e0401dec4d090df4e2e337f3c4c353786298d2b32e5ec1d8d210935c4d9
 
 pkgname = ezcli-bin
