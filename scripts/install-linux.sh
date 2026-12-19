@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install ezCLI on Linux, tailored to this machine: it looks at the distribution, the session
+# Install Loop (formerly ezCLI) on Linux, tailored to this machine: it looks at the distribution, the session
 # (Wayland or X11), the desktop (KDE, Hyprland, GNOME...) and the GPU (NVIDIA or not), says what it
 # found, and installs the way that fits.
 #
@@ -48,7 +48,7 @@ elif command -v lspci >/dev/null 2>&1; then
   esac
 fi
 
-say "ezCLI installer"
+say "Loop installer"
 note "distribution: ${PRETTY_NAME:-unknown} (family: $family)"
 note "session:      $session"
 note "desktop:      $desktop"
@@ -57,7 +57,7 @@ note "gpu:          $gpu"
 # ---------------------------------------------------------------- what that means
 case "$gpu" in
   nvidia*)
-    note "NVIDIA: ezCLI turns off WebKitGTK's DMA-BUF renderer at start-up, which avoids a blank or slow"
+    note "NVIDIA: Loop turns off WebKitGTK's DMA-BUF renderer at start-up, which avoids a blank or slow"
     note "window with NVIDIA's driver. Override with EZCLI_WEBKIT_SAFE=0 (off) or =1 (on for any GPU)."
     case "$gpu" in *"not loaded"*) note "The proprietary driver is not loaded; install your distribution's nvidia package for GPU rendering." ;; esac ;;
 esac
@@ -66,16 +66,19 @@ echo
 
 # ---------------------------------------------------------------- helpers
 latest_version() {
-  # The newest release that already has its Linux package. A release page appears when the build starts,
-  # minutes before the installers are attached, so the newest tag alone can still be empty.
-  local tags t first=""
+  # The newest release that already has its Linux package, and the name its files carry ("Loop" from the
+  # rename on, "ezCLI" before it). A release page appears when the build starts, minutes before the
+  # installers are attached, so the newest tag alone can still be empty.
+  local tags t p first=""
   tags="$(curl -fsSL "https://api.github.com/repos/$REPO/releases?per_page=8" | sed -n 's/.*"tag_name": *"v\{0,1\}\([^"]*\)".*/\1/p')" || return 1
   for t in $tags; do
     [ -z "$first" ] && first="$t"
-    if curl -fsSL -r 0-0 -o /dev/null "https://github.com/$REPO/releases/download/v$t/ezCLI_${t}_amd64.deb.sha256" 2>/dev/null; then
-      [ "$t" != "$first" ] && printf '  note: %s is still being built (its Linux package is not published yet), using %s instead.\n' "$first" "$t" >&2
-      echo "$t"; return 0
-    fi
+    for p in Loop ezCLI; do
+      if curl -fsSL -r 0-0 -o /dev/null "https://github.com/$REPO/releases/download/v$t/${p}_${t}_amd64.deb.sha256" 2>/dev/null; then
+        [ "$t" != "$first" ] && printf '  note: %s is still being built (its Linux package is not published yet), using %s instead.\n' "$first" "$t" >&2
+        echo "$t $p"; return 0
+      fi
+    done
   done
   return 1
 }
@@ -92,9 +95,10 @@ download_checked() { # url, dest ; checks <url>.sha256
 
 [ "$(id -u)" = 0 ] && [ "$family" = "arch" ] && die "run this as your normal user, not root: makepkg refuses to run as root. It uses sudo where it needs it."
 command -v curl >/dev/null 2>&1 || die "curl is required"
-ver="$(latest_version)" || true
+found="$(latest_version)" || true
+ver="${found%% *}"; name="${found#* }"
 [ -n "$ver" ] || die "no release with a Linux package was found on GitHub (a new one may still be building: try again in a few minutes)"
-say "Installing ezCLI $ver"
+say "Installing Loop $ver"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 
 case "$family" in
@@ -103,22 +107,22 @@ case "$family" in
     run curl -fsSL -o "$tmp/PKGBUILD" "https://raw.githubusercontent.com/$REPO/main/packaging/arch/PKGBUILD"
     if [ "$DRY" = 0 ]; then
       # the PKGBUILD in the repo can lag a release; point it at the latest .deb and its published checksum
-      sum="$(curl -fsSL "https://github.com/$REPO/releases/download/v$ver/ezCLI_${ver}_amd64.deb.sha256" 2>/dev/null | awk '{print $1}' || true)"
+      sum="$(curl -fsSL "https://github.com/$REPO/releases/download/v$ver/${name}_${ver}_amd64.deb.sha256" 2>/dev/null | awk '{print $1}' || true)"
       [ -n "$sum" ] || die "no checksum published for $ver"
-      sed -i -E "s/^pkgver=.*/pkgver=$ver/; s/^pkgrel=.*/pkgrel=1/; 0,/^  '[0-9a-f]{64}'/s//  '$sum'/" "$tmp/PKGBUILD"
+      sed -i -E "s/^pkgver=.*/pkgver=$ver/; s/^pkgrel=.*/pkgrel=1/; 0,/^  '[0-9a-f]{64}'/s//  '$sum'/; s/(ezCLI|Loop)_\\\$\\{pkgver\\}/${name}_\\\${pkgver}/g" "$tmp/PKGBUILD"
       ( cd "$tmp" && makepkg -si --noconfirm )
     else
       note "[dry run] build with makepkg -si from packaging/arch/PKGBUILD, pinned to $ver"
     fi ;;
   debian)
-    download_checked "https://github.com/$REPO/releases/download/v$ver/ezCLI_${ver}_amd64.deb" "$tmp/ezcli.deb"
+    download_checked "https://github.com/$REPO/releases/download/v$ver/${name}_${ver}_amd64.deb" "$tmp/ezcli.deb"
     run sudo apt-get install -y "$tmp/ezcli.deb" ;;
   steamos)
     die "SteamOS has a read-only root. Use Distrobox as described in AGENTS.md (Case B) instead." ;;
   *)
     dest="$HOME/.local/bin"; run mkdir -p "$dest"
-    download_checked "https://github.com/$REPO/releases/download/v$ver/ezCLI_${ver}_amd64.AppImage" "$tmp/ezCLI.AppImage"
-    run install -m755 "$tmp/ezCLI.AppImage" "$dest/ezcli"
+    download_checked "https://github.com/$REPO/releases/download/v$ver/${name}_${ver}_amd64.AppImage" "$tmp/loop.AppImage"
+    run install -m755 "$tmp/loop.AppImage" "$dest/ezcli"
     note "Installed to $dest/ezcli (add that folder to PATH if it is not already). AppImages need FUSE 2 (libfuse2)." ;;
 esac
 

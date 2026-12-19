@@ -79,7 +79,7 @@ fn curl() -> Result<Command, String> {
 /// ComfyUI explains a refused job (a missing model file, say) in the body of a 400.
 pub fn post(port: u16, path: &str, body: &str) -> Result<String, String> {
     if !valid_port(port) || !matches!(path, "/prompt" | "/interrupt") {
-        return Err("not an address ezCLI sends to".into());
+        return Err("not an address Loop sends to".into());
     }
     let mut cmd = curl()?;
     cmd.args(["--max-time", "20", "-X", "POST", "-H", "Content-Type: application/json", "--data-binary", "@-", &format!("{}{path}", base(port))]);
@@ -282,7 +282,7 @@ pub fn video_workflow(m: &VideoModel, prompt: &str, shape: Shape, seconds: u32, 
 
 /// ComfyUI's reply to a queued job: its id, or why it was refused, in words.
 pub fn parse_queued(body: &str) -> Result<String, String> {
-    let v: Value = serde_json::from_str(body).map_err(|_| "ComfyUI sent a reply ezCLI could not read.".to_string())?;
+    let v: Value = serde_json::from_str(body).map_err(|_| "ComfyUI sent a reply Loop could not read.".to_string())?;
     if v.get("error").is_none() {
         if let Some(id) = v.get("prompt_id").and_then(Value::as_str) {
             return Ok(id.to_string());
@@ -358,9 +358,9 @@ pub struct Request {
     pub owner: String,
 }
 
-pub const NOT_SET_UP: &str = "Pictures and video are not set up on this computer yet. Ask the user to open Create in ezCLI's sidebar and press \"Set up\"; it is a one-time download.";
-pub const NO_IMAGE_MODEL: &str = "There is no image model yet. Ask the user to open Create in ezCLI's sidebar and download one.";
-pub const NO_VIDEO_MODEL: &str = "The video model is not downloaded yet. Ask the user to open Create in ezCLI's sidebar, choose Video and download it.";
+pub const NOT_SET_UP: &str = "Pictures and video are not set up on this computer yet. Ask the user to open Create in Loop's sidebar and press \"Set up\"; it is a one-time download.";
+pub const NO_IMAGE_MODEL: &str = "There is no image model yet. Ask the user to open Create in Loop's sidebar and download one.";
+pub const NO_VIDEO_MODEL: &str = "The video model is not downloaded yet. Ask the user to open Create in Loop's sidebar, choose Video and download it.";
 
 fn seed() -> u64 {
     let mut b = [0u8; 4];

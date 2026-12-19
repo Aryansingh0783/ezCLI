@@ -18,7 +18,7 @@ const Health = (() => {
     const statusText = !installed ? 'Not installed' : a.signedIn === 'yes' ? 'Ready' : signLabel[a.signedIn];
     const detail = installed
       ? `<span class="health-path" title="${esc(a.path)}">${esc(a.path)}</span>`
-      : `<span class="health-why">ezCLI looked for <code>${esc(a.command)}</code> on PATH and in the usual install folders.</span>`;
+      : `<span class="health-why">Loop looked for <code>${esc(a.command)}</code> on PATH and in the usual install folders.</span>`;
     const fix = !installed && a.install
       ? `<div class="health-fix"><code>${esc(a.install)}</code><button class="btn quiet" data-copy="${esc(a.install)}">Copy</button></div>`
       : installed && a.signedIn === 'no' && a.signInHint
@@ -55,10 +55,10 @@ const Health = (() => {
       const r = await invoke('health_report');
       const ready = r.agents.filter((a) => a.path).length;
       body.innerHTML = `
-        <p class="health-summary">${ready} of ${r.agents.length} agents installed · ezCLI ${esc(r.appVersion)} on ${esc(r.os)}</p>
+        <p class="health-summary">${ready} of ${r.agents.length} agents installed · Loop ${esc(r.appVersion)} on ${esc(r.os)}</p>
         <h3>Agents</h3><ul class="health-list">${r.agents.map(row).join('')}</ul>
         <h3>Tools</h3><ul class="health-list">${r.tools.map(toolRow).join('')}</ul>
-        <p class="note">A provider's desktop app (Claude Desktop, ChatGPT, Antigravity) is not its command-line tool. Install the CLI with the command shown, then press Check again. ezCLI reads the current PATH from Windows, so you do not need to sign out.</p>`;
+        <p class="note">A provider's desktop app (Claude Desktop, ChatGPT, Antigravity) is not its command-line tool. Install the CLI with the command shown, then press Check again. Loop reads the current PATH from Windows, so you do not need to sign out.</p>`;
     } catch (err) {
       body.innerHTML = `<p class="note">The check failed: ${esc(String(err))}</p>`;
     }

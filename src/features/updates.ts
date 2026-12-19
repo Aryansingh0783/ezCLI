@@ -25,7 +25,7 @@ const Updates = (() => {
       $('paletteBtn') ? $('paletteBtn').before(b) : $('closedTabsBtn').before(b);
     }
     b.textContent = `Update ${info.latest}`;
-    b.title = `ezCLI ${info.latest} is available (you have ${info.current})`;
+    b.title = `Loop ${info.latest} is available (you have ${info.current})`;
   }
 
   async function check({ quiet = true } = {}) {
@@ -34,7 +34,7 @@ const Updates = (() => {
       prefs.lastUpdateCheck = Date.now();
       savePrefs();
       badge();
-      if (!quiet) toast(info.available ? `ezCLI ${info.latest} is available.` : `You have the latest version (${info.current}).`, info.available ? 'ok' : '');
+      if (!quiet) toast(info.available ? `Loop ${info.latest} is available.` : `You have the latest version (${info.current}).`, info.available ? 'ok' : '');
     } catch (err) {
       if (!quiet) toast(`Couldn't check for updates: ${String(err)}`, 'error');
     }
@@ -53,15 +53,15 @@ const Updates = (() => {
     const size = info.installerSize ? ` · ${fmtSize(info.installerSize)}` : '';
     const notes = info.notes ? `<pre class="update-notes">${esc(info.notes)}</pre>` : '';
     if (!info.available) {
-      body.innerHTML = `<p class="update-line"><strong>You're up to date.</strong> ezCLI ${esc(info.current)} is the latest release.</p>`;
+      body.innerHTML = `<p class="update-line"><strong>You're up to date.</strong> Loop ${esc(info.current)} is the latest release.</p>`;
       act.hidden = true;
       return;
     }
     const verified = info.installerUrl && info.checksumUrl;
-    body.innerHTML = `<p class="update-line"><strong>ezCLI ${esc(info.latest)}</strong> is available. You have ${esc(info.current)}.</p>
+    body.innerHTML = `<p class="update-line"><strong>Loop ${esc(info.latest)}</strong> is available. You have ${esc(info.current)}.</p>
       <p class="note">${verified
-        ? `ezCLI downloads ${esc(info.installerName)}${size}, checks it against the published SHA-256, then starts the installer and closes. Running sessions stop.`
-        : 'This release has no checksum for your platform, so ezCLI will not install it automatically. Open the release page to download it.'}</p>
+        ? `Loop downloads ${esc(info.installerName)}${size}, checks it against the published SHA-256, then starts the installer and closes. Running sessions stop.`
+        : 'This release has no checksum for your platform, so Loop will not install it automatically. Open the release page to download it.'}</p>
       ${notes}`;
     act.hidden = false;
     act.textContent = verified ? 'Download and install' : 'Open release page';
@@ -73,7 +73,7 @@ const Updates = (() => {
     const act = sheet.querySelector('[data-install]');
     if (act.dataset.mode === 'page') return openUrl(info.pageUrl);
     const live = state.sessions.filter((s) => s.status === 'running').length;
-    if (live && !(await confirmDialog('Install the update?', `${live} running session${live > 1 ? 's' : ''} will stop when ezCLI closes for the installer.`, 'Install'))) return;
+    if (live && !(await confirmDialog('Install the update?', `${live} running session${live > 1 ? 's' : ''} will stop when Loop closes for the installer.`, 'Install'))) return;
     busy = true;
     act.disabled = true;
     act.textContent = 'Downloading…';
@@ -95,7 +95,7 @@ const Updates = (() => {
       sheet = document.createElement('dialog');
       sheet.className = 'sheet update-sheet';
       sheet.innerHTML = `<h2>Updates</h2><div class="update-body"></div>
-        <label class="toggle-row"><input type="checkbox" data-auto /> <span>Check for updates when ezCLI starts</span></label>
+        <label class="toggle-row"><input type="checkbox" data-auto /> <span>Check for updates when Loop starts</span></label>
         <div class="row-actions">
           <button class="btn quiet" data-recheck>Check now</button>
           <span class="grow"></span>

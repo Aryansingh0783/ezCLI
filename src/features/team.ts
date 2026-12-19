@@ -641,7 +641,7 @@ export const Team = (() => {
         chat.messages.forEach((m) => {
           if (m.status === 'streaming') {
             m.status = 'error';
-            m.error = 'ezCLI closed while this was replying.';
+            m.error = 'Loop closed while this was replying.';
           }
         });
         chat.running = false;

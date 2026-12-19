@@ -496,16 +496,16 @@ fn register_obsidian_vault(vault: &Path) -> Result<String, String> {
     let path = vault.to_string_lossy().into_owned();
     let mut root: serde_json::Value = match std::fs::read_to_string(&cfg) {
         Ok(text) => serde_json::from_str(&text)
-            .map_err(|_| "Obsidian's settings file couldn't be read, so ezCLI left it alone.".to_string())?,
+            .map_err(|_| "Obsidian's settings file couldn't be read, so Loop left it alone.".to_string())?,
         Err(_) => serde_json::json!({}),
     };
     let obj = root
         .as_object_mut()
-        .ok_or("Obsidian's settings file has an unexpected shape, so ezCLI left it alone.")?;
+        .ok_or("Obsidian's settings file has an unexpected shape, so Loop left it alone.")?;
     let vaults = obj.entry("vaults").or_insert_with(|| serde_json::json!({}));
     let map = vaults
         .as_object_mut()
-        .ok_or("Obsidian's vault list has an unexpected shape, so ezCLI left it alone.")?;
+        .ok_or("Obsidian's vault list has an unexpected shape, so Loop left it alone.")?;
     if let Some((id, _)) = map
         .iter()
         .find(|(_, v)| v.get("path").and_then(|p| p.as_str()).is_some_and(|p| same_path(p, &path)))

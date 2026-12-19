@@ -151,7 +151,7 @@ fn sign_in(a: &AgentDef) -> (&'static str, Option<String>) {
         ),
         "ollama-cloud" => (
             "unknown",
-            Some("Run `ollama signin` in a terminal. ezCLI cannot see whether it succeeded.".into()),
+            Some("Run `ollama signin` in a terminal. Loop cannot see whether it succeeded.".into()),
         ),
         // OpenCode, Ollama Local and Freebuff work without a sign-in, or
         // finish their own setup inside the CLI on first run.

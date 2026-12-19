@@ -140,7 +140,7 @@ const Windows = (() => {
 
 hooks.boot.push(() => {
   Windows.adopt();
-  if (!IS_MAIN_WINDOW) document.title = 'ezCLI · window ' + WINDOW_PARAMS.get('window');
+  if (!IS_MAIN_WINDOW) document.title = 'Loop · window ' + WINDOW_PARAMS.get('window');
 });
 
 /* Tab right-click menu entries. */

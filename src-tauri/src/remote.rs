@@ -228,7 +228,7 @@ fn route(req: &Request, ctx: &Ctx) -> Vec<u8> {
         }
         ("POST", "api/input") => {
             if !ctx.allow_input.load(Ordering::SeqCst) {
-                return http(403, "text/plain", b"typing is turned off in ezCLI".to_vec(), NO_STORE);
+                return http(403, "text/plain", b"typing is turned off in Loop".to_vec(), NO_STORE);
             }
             #[derive(Deserialize)]
             struct Input {

@@ -53,7 +53,7 @@ function renderAccountRow() {
   }
   const name = String(prefs.displayName || '').trim() || 'You';
   const ini = name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
-  const html = `<span class="acct-ini">${esc(ini)}</span><span class="acct-text"><span class="acct-name">${esc(name)}</span><span class="acct-plan">ezCLI</span></span>`;
+  const html = `<span class="acct-ini">${esc(ini)}</span><span class="acct-text"><span class="acct-name">${esc(name)}</span><span class="acct-plan">Loop</span></span>`;
   if (row.innerHTML !== html) row.innerHTML = html;
 }
 

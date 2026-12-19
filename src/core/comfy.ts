@@ -36,9 +36,9 @@ export function view(info: StudioInfo, kind: Kind): View {
   if (!st.running) {
     if (st.installed) return { stage: 'start', text: 'Starting the picture and video engine…', ...none };
     if (st.supported) {
-      return { stage: 'setup', text: 'Pictures and video are made on this computer. ezCLI downloads the engine (ComfyUI, a few GB) once into its own folder and runs it for you in the background. No account, no key.', ...none };
+      return { stage: 'setup', text: 'Pictures and video are made on this computer. Loop downloads the engine (ComfyUI, a few GB) once into its own folder and runs it for you in the background. No account, no key.', ...none };
     }
-    return { stage: 'bring', text: 'On this system ezCLI cannot install the engine itself yet. Install ComfyUI, open it, and come back: it is free and needs no account or key.', ...none };
+    return { stage: 'bring', text: 'On this system Loop cannot install the engine itself yet. Install ComfyUI, open it, and come back: it is free and needs no account or key.', ...none };
   }
   const ready = kind === 'image' ? info.checkpoints.length > 0 : info.videoReady;
   if (ready) return { stage: 'ready', text: '', ...none };

@@ -76,7 +76,7 @@ const GitActions = (() => {
           untracked ? `Delete ${basename(file)}?` : `Discard changes to ${basename(file)}?`,
           untracked
             ? 'This new file has never been committed. Deleting it cannot be undone.'
-            : 'The file goes back to its last committed version. Your edits are lost and cannot be recovered from ezCLI.',
+            : 'The file goes back to its last committed version. Your edits are lost and cannot be recovered from Loop.',
           untracked ? 'Delete' : 'Discard'
         );
         if (!ok) return;

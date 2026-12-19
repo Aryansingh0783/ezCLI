@@ -119,7 +119,7 @@ const Meters = (() => {
 
   function limitsHtml(limits, agentLabel, emptyNote?) {
     if (limits.length) return limits.map((l) => bar(l.usedPercent, l.label, l.resetsAt ? resetsIn(l.resetsAt) : '')).join('');
-    return `<p class="meter-note">${esc(emptyNote || `${agentLabel} doesn't report plan limits to ezCLI. Use its own usage command to see them.`)}</p>`;
+    return `<p class="meter-note">${esc(emptyNote || `${agentLabel} doesn't report plan limits to Loop. Use its own usage command to see them.`)}</p>`;
   }
 
   function drawPopover() {

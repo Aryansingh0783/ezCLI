@@ -107,7 +107,7 @@ const Compare = (() => {
       sheet.className = 'sheet wide compare-sheet';
       sheet.setAttribute('aria-labelledby', 'compareTitle');
       sheet.innerHTML = `<h2 id="compareTitle">Compare agents</h2>
-        <p class="note">Send one prompt to several agents or models. Each runs as its own CLI session with its own account and limits; ezCLI shows them side by side.</p>
+        <p class="note">Send one prompt to several agents or models. Each runs as its own CLI session with its own account and limits; Loop shows them side by side.</p>
         <label class="field"><span>Prompt</span><textarea rows="3" placeholder="Leave empty to open the sessions and type later"></textarea></label>
         <div class="compare-head"><h3>Run on</h3><span class="compare-cap"></span><span class="grow"></span><button class="btn quiet" data-all>All ready agents</button><button class="btn quiet" data-clear>Clear</button></div>
         <ul class="compare-list"></ul>

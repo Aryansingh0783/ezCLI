@@ -106,7 +106,7 @@ fn source_of(path: &Path) -> String {
         ("gpt4all", "GPT4All"),
         ("/jan/", "Jan"),
         ("koboldcpp", "KoboldCpp"),
-        (".ezcli/models", "Downloaded in ezCLI"),
+        (".ezcli/models", "Downloaded in Loop"),
         ("llama.cpp", "llama.cpp"),
         ("/downloads/", "Downloads"),
         ("/documents/", "Documents"),

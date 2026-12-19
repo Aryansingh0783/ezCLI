@@ -15,8 +15,8 @@ if (!out) throw new Error('usage: node scripts/shots.mjs <out-dir> [palette,...]
 fs.mkdirSync(out, { recursive: true });
 // pictures left by an earlier run would be mistaken for this run's when two folders are compared
 for (const f of fs.readdirSync(out)) if (f.endsWith('.png')) fs.rmSync(path.join(out, f));
-const PALETTES = (process.argv[3] || 'hermes,hermes-light,claude,claude-dark,midnight,daylight').split(',');
-const DARK = new Set(['midnight', 'nebula', 'ocean', 'claude-dark', 'hermes']);
+const PALETTES = (process.argv[3] || 'hermes,hermes-black,hermes-light,claude,claude-dark,midnight,daylight').split(',');
+const DARK = new Set(['midnight', 'nebula', 'ocean', 'claude-dark', 'hermes', 'hermes-black']);
 const SIZES = [[1440, 900], [980, 700]];
 const LOCAL_MODEL = 'M:\\AI\\models\\Qwen3.8-27B-Uncensored-Q4_K_M.gguf';
 

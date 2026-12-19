@@ -17,8 +17,8 @@ import { agents, mockScript, serve } from './ui-smoke.mjs';
 const args = process.argv.slice(2);
 const weak = args.includes('--weak');
 const named = args.find((a) => !a.startsWith('--'));
-const PALETTES = (named || 'hermes,hermes-light,claude,claude-dark,daylight,mist,grape,sunset,forest,midnight,nebula,ocean').split(',');
-const DARK = new Set(['midnight', 'nebula', 'ocean', 'claude-dark', 'hermes']);
+const PALETTES = (named || 'hermes,hermes-black,hermes-light,claude,claude-dark,daylight,mist,grape,sunset,forest,midnight,nebula,ocean').split(',');
+const DARK = new Set(['midnight', 'nebula', 'ocean', 'claude-dark', 'hermes', 'hermes-black']);
 const LOCAL_MODEL = 'M:\\AI\\models\\Qwen3.8-27B-Uncensored-Q4_K_M.gguf';
 /** Each screen: the sidebar button, a name, and the dialog that button must open. */
 const SCREENS = [

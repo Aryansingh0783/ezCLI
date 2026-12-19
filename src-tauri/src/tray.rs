@@ -15,14 +15,14 @@ fn show_main(app: &tauri::AppHandle) {
 }
 
 pub fn install(app: &App) -> tauri::Result<()> {
-    let show = MenuItem::with_id(app, "show", "Show ezCLI", true, None::<&str>)?;
+    let show = MenuItem::with_id(app, "show", "Show Loop", true, None::<&str>)?;
     let new_window = MenuItem::with_id(app, "new-window", "New window", true, None::<&str>)?;
-    let quit = MenuItem::with_id(app, "quit", "Quit ezCLI", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "Quit Loop", true, None::<&str>)?;
     let sep = PredefinedMenuItem::separator(app)?;
     let menu = Menu::with_items(app, &[&show, &new_window, &sep, &quit])?;
 
     let mut builder = TrayIconBuilder::with_id("ezcli")
-        .tooltip("ezCLI")
+        .tooltip("Loop")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {

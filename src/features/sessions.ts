@@ -290,7 +290,7 @@ export const Sessions = (() => {
         <div class="search-box">${ICONS.search}<input id="sessionsSearch" type="search" placeholder="Search titles, folders and conversation text" aria-label="Search sessions" spellcheck="false" /></div>
         <div class="segmented" id="sessionsFilter" role="radiogroup" aria-label="Show">
           <button class="theme-option on" data-filter="all" role="radio">All</button>
-          <button class="theme-option" data-filter="ezcli" role="radio">Saved by ezCLI</button>
+          <button class="theme-option" data-filter="ezcli" role="radio">Saved by Loop</button>
           <button class="theme-option" data-filter="claude-code" role="radio">Claude Code</button>
           <button class="theme-option" data-filter="codex" role="radio">Codex</button>
         </div>
@@ -339,7 +339,7 @@ export const Sessions = (() => {
       renderList();
     });
     sheet.querySelector('#sessionsClear').addEventListener('click', async () => {
-      if (!(await confirmDialog('Delete all saved sessions?', 'Every session ezCLI saved on this PC is removed. Claude Code and Codex keep their own history.', 'Delete all'))) return;
+      if (!(await confirmDialog('Delete all saved sessions?', 'Every session Loop saved on this PC is removed. Claude Code and Codex keep their own history.', 'Delete all'))) return;
       const n = await invoke('clear_transcripts');
       toast(`Deleted ${n} saved session${n === 1 ? '' : 's'}.`);
       await load();

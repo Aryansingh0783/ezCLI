@@ -19,7 +19,7 @@ export const Installer = (() => {
     const act = sheet.querySelector('[data-run]');
     const stop = sheet.querySelector('[data-stop]');
     if (state_ === 'confirm') {
-      body.innerHTML = `<p class="note">ezCLI will run this exact command. It downloads and runs a third-party installer (npm or the vendor's own script), the same thing you'd run yourself in a terminal.</p>
+      body.innerHTML = `<p class="note">Loop will run this exact command. It downloads and runs a third-party installer (npm or the vendor's own script), the same thing you'd run yourself in a terminal.</p>
         <pre class="install-cmd">${esc(current.install)}</pre>`;
       act.hidden = false;
       act.disabled = false;
@@ -177,7 +177,7 @@ export const Installer = (() => {
     open(list[0].id); // builds the sheet
     current = null;
     sheet.querySelector('h2').textContent = `Install ${list.length} agent${list.length === 1 ? '' : 's'}?`;
-    sheet.querySelector('.install-body').innerHTML = `<p class="note">ezCLI will run these commands one after another, the same ones you'd run in a terminal. If this PC has no Node.js, it is installed first (winget, or the official portable Node.js from nodejs.org, checked against its published SHA-256). Each agent brings its own models; you sign in to each one the first time you start it.</p>
+    sheet.querySelector('.install-body').innerHTML = `<p class="note">Loop will run these commands one after another, the same ones you'd run in a terminal. If this PC has no Node.js, it is installed first (winget, or the official portable Node.js from nodejs.org, checked against its published SHA-256). Each agent brings its own models; you sign in to each one the first time you start it.</p>
       <pre class="install-cmd">${list.map((a) => `${esc(a.label)}:  ${esc(a.install)}`).join('\n')}</pre>`;
     const act = sheet.querySelector('[data-run]');
     act.hidden = false;

@@ -1,63 +1,79 @@
 <p align="center">
-  <img src="docs/banner.png" alt="ezCLI: many agents, one calm place" width="100%">
+  <img src="docs/banner.png" alt="loop: Hermes Agent, Claude Code, Codex and local models, in one calm window" width="100%">
 </p>
 
 <p align="center">
-  A calm desktop window for Hermes Agent, Claude Code, Codex, OpenCode, Antigravity, Gemini CLI, Ollama and Freebuff.
+  A calm desktop window for Hermes Agent, Claude Code, Codex, OpenCode, Antigravity, Gemini CLI, Ollama, Freebuff and local models.
 </p>
 
 ---
 
-ezCLI is not a harness. Each session spawns the real CLI in a real pseudo-terminal, so
-the agent's own text UI renders unchanged. Nothing is proxied, re-prompted, or rewritten.
-The window adds the parts a bare terminal lacks: a sidebar of your projects and sessions, an
-agent switcher, a file and diff browser with git actions, model, effort and mode you pick
-before launch, images and videos in the chat, usage meters, and a compare mode that runs one
-prompt on several agents at once.
+Loop (called ezCLI until 5.16) is not a harness. Each chat spawns the real CLI in a real
+pseudo-terminal, so the agent's own text UI renders unchanged. Nothing is proxied, re-prompted, or
+rewritten. The window adds the parts a bare terminal lacks: a sidebar of your chats, an agent
+switcher, model, effort and mode you pick before launch, local models with no account, images and
+videos in the chat, usage meters, and a compare mode that runs one prompt on several agents at once.
 
-![The calm home screen: one message box, your sessions in the sidebar](docs/screenshot-launcher.png)
+Updating from ezCLI keeps everything: your settings, saved chats and downloaded models stay where
+they were, the `ezcli` command still works, and the Windows installer and the Linux `.deb` replace
+the old app instead of adding a second one. (On macOS, Loop.app is new: drag ezCLI.app to the Bin.)
 
-![The same home screen in Sand Dark, modelled on Claude's dark theme](docs/screenshot-launcher-dark.png)
+![Home in the default look, modelled on Hermes Desktop: the Loop mark, a sidebar of chats and the composer with its spectrum edge](docs/screenshot-launcher.png)
 
-![A session with the terminal background set to Transparent: the terminal sits on the page](docs/screenshot-terminal-clear.png)
+![The Black theme: true black and neutral greys, like VS Code's black themes](docs/screenshot-launcher-dark.png)
 
-![A live session with the file explorer docked beside it](docs/screenshot-session.png)
+![Hermes Light, the same layout on a light window](docs/screenshot-launcher-light.png)
 
-![Create: describe a picture and ezCLI makes it on this computer; agents can do the same in a chat](docs/screenshot-create.png)
+![A chat with a local model: the reply, a picture the agent made, and the composer with the model at its top right](docs/screenshot-session.png)
 
-![Team chat: several agents working together in one conversation](docs/screenshot-team.png)
+![Local models: My models lists every model file on the PC and says why a damaged one cannot be loaded](docs/screenshot-models.png)
 
-![Compare mode: one prompt sent to three agents](docs/screenshot-compare.png)
+![Create: describe a picture and Loop makes it on this computer; agents can do the same in a chat](docs/screenshot-create.png)
 
-![Settings, with a section list on the left](docs/screenshot-settings.png)
+![Compare mode: one prompt sent to several agents](docs/screenshot-compare.png)
+
+![Settings, one page per section with a list on the left, as in Hermes Desktop](docs/screenshot-settings.png)
 
 ## Highlights
 
+**The new look**
+
+- **Modelled on Hermes Desktop.** A rail of icons on the far left (Settings at its foot), then the
+  chat sidebar: the Loop mark, New chat with its Ctrl+Alt+N keycap, search, and your chats. Oswald
+  headings, Mona Sans text and JetBrains Mono for paths and ids.
+- **Chats, not folders.** The sidebar lists every chat, whichever folder it runs in, with a status
+  dot and the time. There are no project rows or folder pickers to manage; a new chat runs in the
+  folder you used last.
+- **Three looks built for it.** Hermes (deep navy, the default), Black (true black and neutral
+  greys, like VS Code's black themes, with VS Code's blue as the accent) and Hermes Light. Nine
+  older themes are still in Settings › Appearance.
+- **The composer as Hermes draws it.** A chat glyph at the top left, the model at the top right,
+  your message under them, the tools along the floor, a plain-text Send and the blue-to-yellow
+  spectrum edge.
+- **Settings, one page at a time.** A list of sections on the left (Appearance, Agents, PC control,
+  General, Knowledge graph, VoiceStudio, Connectors) and one page of cards with switches on the
+  right. A link from elsewhere in the app opens the page that holds its setting.
+
 **A window that feels like a desktop chat app**
 
-- **Sand and Sand Dark.** A flat, warm window modelled on the Claude desktop app: a tinted
-  sidebar, one continuous content area, a serif greeting with the ezCLI mark, and a white
-  message box. Seven other themes are one click away in Settings.
-- **A sidebar that does the switching.** New session, your projects, the open project's
-  sessions (with a status dot, or three moving dots while an agent works), earlier saved
-  sessions with stars, then Instructions, Brain, Browser, Settings and Keys. Hide it with
-  Ctrl+Alt+S, double-click a session to rename it, hover for a preview of its latest output,
-  and move through it with the arrow keys.
+- **Hermes Agent by default.** Nous Research's Hermes Agent is the first agent and the one a new
+  install starts with; one click installs it. It runs your local Ollama, LM Studio and llama.cpp
+  models through its own providers, and resumes earlier conversations.
+- **Local models, no account.** Find, download and chat with model files on this PC. My models
+  lists every `.gguf` it finds, wherever it came from, and a file that cannot be loaded is shown
+  with the reason and a Delete button instead of failing when you start it.
 - **The same message box for every agent.** The mode on the left; the model and effort on the
   right, then the usage ring and send. Click the mode or the model to change it.
 - **Usage meters.** The ring shows how full the context window is. Click it for the context
   window and **Plan usage limits** as thin bars with reset times, read from each CLI's own
   files with no network request. CLIs that report nothing show a marked estimate.
-- **A transparent terminal.** The terminal sits directly on the window, in dark ink on a
-  light theme and light ink on a dark one. Dark glass and Solid are in Settings, with the
-  JetBrains Mono font, line spacing and cursor shape.
 - **Pictures and video, made on your computer.** The Create button (and the `create_image`,
   `create_video` and `create_status` tools every agent that takes MCP gets, free ones too) make
   pictures and short clips with ComfyUI, nothing uploaded and no account. A finished picture or
-  clip appears right in the chat with a Show in folder link. ezCLI only downloads ComfyUI or a
+  clip appears right in the chat with a Show in folder link. Loop only downloads ComfyUI or a
   model after you press the button.
-- **Settings with a section list**, an editor for the project's `CLAUDE.md`, `AGENTS.md` or
-  `GEMINI.md`, and menus, dialogs and toasts in one consistent style.
+- An editor for the project's `CLAUDE.md`, `AGENTS.md` or `GEMINI.md`, and menus, dialogs and
+  toasts in one consistent style.
 
 **What is underneath**
 
@@ -66,7 +82,7 @@ prompt on several agents at once.
 - Compare mode, team chat, a file and diff explorer, session search and resume, slash
   commands with suggestions, clickable file paths in the output, find in output, and a
   second-brain map of your projects that opens in Obsidian.
-- Everything stays on your PC. ezCLI never handles an account or an API key.
+- Everything stays on your PC. Loop never handles an account or an API key.
 
 Shortcuts are listed under [Keyboard](#keyboard).
 
@@ -79,20 +95,20 @@ against the SHA-256 published with it, and runs the installer:
 irm https://raw.githubusercontent.com/Aryansingh0783/ezCLI/main/install.ps1 | iex
 ```
 
-Then install agents from inside ezCLI; it sets up Node.js for them if your PC doesn't have it.
+Then install agents from inside Loop; it sets up Node.js for them if your PC doesn't have it.
 
 Or download from the [Releases page](https://github.com/Aryansingh0783/ezCLI/releases/latest):
 
 | Platform | File |
 | --- | --- |
-| Windows | `ezCLI_x.y.z_x64_en-US.msi` |
-| macOS (Apple silicon) | `ezCLI_x.y.z_aarch64.dmg` |
-| Linux | `ezCLI_x.y.z_amd64.deb` or `ezCLI_x.y.z_amd64.AppImage` |
+| Windows | `Loop_x.y.z_x64_en-US.msi` |
+| macOS (Apple silicon) | `Loop_x.y.z_aarch64.dmg` |
+| Linux | `Loop_x.y.z_amd64.deb` or `Loop_x.y.z_amd64.AppImage` |
 | Arch Linux / CachyOS | [`packaging/arch/PKGBUILD`](packaging/arch/PKGBUILD), see below |
 | VS Code | `ezcli-x.y.z.vsix`, then Extensions › … › Install from VSIX |
 
 The app writes its editable config to `~/.ezcli/agents.json` on first run. After that,
-ezCLI checks for new releases at startup and installs them with one click; an update is
+Loop checks for new releases at startup and installs them with one click; an update is
 installed only when its download matches the SHA-256 published with the release.
 
 The macOS and Linux builds are new and less tested than Windows. PC control and voice
@@ -102,19 +118,19 @@ typing are Windows-only for now.
 
 Most agents (Claude Code, Codex, OpenCode, DeepSeek, Gemini CLI, Freebuff) install through npm,
 which comes with Node.js, and a fresh Windows has no Node.js. **You don't need to do anything
-about it:** when you install one of these agents from ezCLI, it installs Node.js first. It uses
+about it:** when you install one of these agents from Loop, it installs Node.js first. It uses
 `winget` when that works, and otherwise downloads the official portable Node.js LTS from
 nodejs.org, checks it against the SHA-256 nodejs.org publishes, and unpacks it to
 `%LOCALAPPDATA%\Programs\nodejs` with no admin rights needed. Then the agent installs as usual.
 
-If you'd rather set it up yourself, either of these works in PowerShell. Then restart ezCLI:
+If you'd rather set it up yourself, either of these works in PowerShell. Then restart Loop:
 
 ```powershell
 winget install --id OpenJS.NodeJS.LTS -e
 ```
 
 or download the LTS installer from [nodejs.org](https://nodejs.org) and run it. After that,
-`npm install -g @anthropic-ai/claude-code` (or the agent's command shown in ezCLI) works.
+`npm install -g @anthropic-ai/claude-code` (or the agent's command shown in Loop) works.
 
 ### Arch Linux / CachyOS
 
@@ -135,21 +151,21 @@ package format and official repos as Arch, so this works there unchanged. **On
 SteamOS** (Steam Deck or another Steam Machine), use Distrobox instead of installing
 directly: the root filesystem is read-only there, see [`AGENTS.md`](AGENTS.md) for
 the exact steps. That file is also written so you can just point an AI coding agent at
-this repo and ask it to install ezCLI for you on an Arch-based system. To use it on
-a newer ezCLI release, bump `pkgver` in the `PKGBUILD` and replace the first
-`sha256sums` entry with the value from that release's `ezCLI_<version>_amd64.deb.sha256`
+this repo and ask it to install Loop for you on an Arch-based system. To use it on
+a newer Loop release, bump `pkgver` in the `PKGBUILD` and replace the first
+`sha256sums` entry with the value from that release's `Loop_<version>_amd64.deb.sha256`
 asset, then run `makepkg -si` again.
 
 ## Free users and backend support
 
-ezCLI launches local CLIs; it does not include, proxy, or bill for model
+Loop launches local CLIs; it does not include, proxy, or bill for model
 access. During onboarding it checks which CLI commands are installed and whether
 a local sign-in or API-key configuration is present. It does not inspect your
 subscription, balance, or provider account.
 
 **Hermes Agent** (Nous Research, MIT) is the default agent: when it is installed it is
 recommended first, and a first run without it opens on its card, one click from installing it.
-Otherwise, if no ready Claude Code or Codex backend is found, ezCLI recommends the first
+Otherwise, if no ready Claude Code or Codex backend is found, Loop recommends the first
 installed free agent instead of sending you to a known paid-plan gate. A
 **Free** badge means that the CLI has a route that does not require a paid
 plan, it does not mean that every model supplied by an optional connected
@@ -160,12 +176,12 @@ provider is free.
 | Hermes Agent | Yes. Its Model menu lists the models Ollama and LM Studio already serve on this PC, plus a llama.cpp server on port 8080 (`llama-server --jinja -c 65536`, Hermes needs a 64k context) and whatever provider you set with `hermes model`. Continue reopens its latest session. | No | `irm https://hermes-agent.nousresearch.com/install.ps1 \| iex` (Linux/macOS: its `install.sh`) |
 | OpenCode | Yes. It includes key-free models and can also use connected providers or local Ollama. Its Model menu is refreshed from `opencode models`. | Yes | `npm install -g opencode-ai` |
 | Antigravity CLI | Yes, with a personal Google-account sign-in. It is the supported personal-Google route. The Antigravity desktop app does not include this CLI. | No | `irm https://antigravity.google/cli/install.ps1 \| iex` |
-| Gemini CLI | Paste a free Gemini API key in the session's setup field (ezCLI stores it in `~/.gemini/.env`). Personal Google login is not supported; use Antigravity CLI for that. | No | `npm install -g @google/gemini-cli` |
+| Gemini CLI | Paste a free Gemini API key in the session's setup field (Loop stores it in `~/.gemini/.env`). Personal Google login is not supported; use Antigravity CLI for that. | No | `npm install -g @google/gemini-cli` |
 | Ollama Local | Yes, after you choose a model that is already downloaded locally. The app detects coarse PC capacity to explain this route, but never pulls a model itself. | No | `irm https://ollama.com/install.ps1 \| iex` |
 | Ollama Cloud | Your signed-in Ollama account and its usage/plan limits apply. The Model pill reads Ollama's live public cloud catalog; it launches the matching Cloud CLI alias without a model download. | No | Install Ollama, then run `ollama signin` yourself |
 | Freebuff | Yes, ad-supported. It chooses models server-side and completes its own setup on first use. | No | `npm install -g freebuff` |
 | Claude Code | No Claude Free-plan route. Use a paid Claude plan or API access. | Yes | `npm install -g @anthropic-ai/claude-code` |
-| Codex | Account/API access dependent. Some ChatGPT Free accounts may have limited access, but ezCLI does not assume it as its fallback. | Yes | `npm install -g @openai/codex` |
+| Codex | Account/API access dependent. Some ChatGPT Free accounts may have limited access, but Loop does not assume it as its fallback. | Yes | `npm install -g @openai/codex` |
 | Claude | No separate free route; this is the `claude` CLI configuration. | No | Installed with Claude Code |
 | ChatGPT | No bundled free route; enabled only when a compatible `chatgpt` executable is already on `PATH`. | No | Provide that executable on `PATH` |
 
@@ -178,7 +194,7 @@ per session, and the grant ends when that session exits.
 
 ### Ollama: local capacity versus cloud capacity
 
-ezCLI reads only coarse local facts, logical CPU cores, total RAM, and the
+Loop reads only coarse local facts, logical CPU cores, total RAM, and the
 largest dedicated GPU VRAM, to explain whether a downloaded local model is
 likely to be practical. Those facts **never** filter or cap the Cloud model
 menu: cloud inference runs remotely. Entries with a published nonzero size
@@ -187,13 +203,32 @@ browsing hint, not a claimed quality or coding ranking. Account access,
 quotas, and model availability are ultimately enforced by Ollama when the CLI
 starts.
 
-ezCLI does not install Ollama, run `ollama signin`, download a model, or handle
+Loop does not install Ollama, run `ollama signin`, download a model, or handle
 an Ollama API key. It uses the signed-in local CLI only after you choose a live
 catalog entry.
 
 ## Changelog
 
 Every release, newest first.
+
+### New in 5.16.0
+
+- **ezCLI is now Loop.** A new name and a new mark: two linked rings, on the app icon, in the title
+  bar and above the chats. Settings, saved chats, downloaded models and the `ezcli` command carry
+  over, and the Windows installer and the Linux `.deb` upgrade the old app in place.
+- **Black theme.** True black and neutral greys, like VS Code's black themes, with VS Code's blue as
+  the accent. Pick it in Settings › Appearance.
+
+### New in 5.15.17
+
+- **Hermes Agent is the default agent.** One-click install, first in the list, wired to local
+  Ollama, LM Studio and llama.cpp models, and able to resume a conversation.
+- **The Hermes Desktop look.** An icon rail beside a chat sidebar, Hermes' type and colours, its
+  composer with the spectrum edge, and Hermes Light.
+- **Chats instead of folders.** The sidebar lists every chat; folder rows and pickers are gone.
+- **New Settings.** One page per section with a list on the left, cards and switches.
+- **Unreadable model files are listed** in My models with the reason they cannot be loaded and a
+  Delete button.
 
 ### New in 5.15.10
 
@@ -204,7 +239,7 @@ Every release, newest first.
 ### New in 5.15.9
 
 - **Local models run on your graphics card.** With a built-in GPU next to a graphics card, llama.cpp could
-  spread the model over both and run at the slower one's speed. ezCLI now names the card when a local-model
+  spread the model over both and run at the slower one's speed. Loop now names the card when a local-model
   session starts.
 
 ### New in 5.15.8
@@ -224,14 +259,14 @@ Every release, newest first.
 
 ### New in 5.15.6
 
-- **Antigravity CLI gets ezCLI's picture, video and web tools.** The CLI only reads tool servers
-  from a config file, so ezCLI writes one into the project's `.agents` folder for the session and
+- **Antigravity CLI gets Loop's picture, video and web tools.** The CLI only reads tool servers
+  from a config file, so Loop writes one into the project's `.agents` folder for the session and
   removes what it created when the session ends. Your own entries are kept and never overwritten.
 
 ### New in 5.15.5
 
 - **OpenCode keeps its picture and video tools.** OpenCode 2 shares one background server between
-  sessions, which kept an old ezCLI address and refused connections (ECONNREFUSED). Sessions now
+  sessions, which kept an old Loop address and refused connections (ECONNREFUSED). Sessions now
   ask OpenCode for a private server, when your OpenCode supports it.
 
 ### New in 5.15.4
@@ -258,8 +293,8 @@ Every release, newest first.
 ### New in 5.15.0
 
 - **The original interface is back**, with all its themes, accents and Liquid glass.
-- **Create: pictures and video made on this computer** with ComfyUI. ezCLI downloads ComfyUI and
-  the model files only after you press the button, and stops it when ezCLI quits. Agents can use
+- **Create: pictures and video made on this computer** with ComfyUI. Loop downloads ComfyUI and
+  the model files only after you press the button, and stops it when Loop quits. Agents can use
   the same engine through the built-in `create_image`, `create_video` and `create_status` tools.
 
 ### New in 5.14
@@ -287,14 +322,14 @@ Every release, newest first.
   and OpenCode) and they work in **one** conversation: each reads what the others
   said, builds on it and corrects it. Three ways to work together: Round table,
   Draft and review, or Compare and merge. Agents may edit files, one at a time. If a
-  model is overloaded or rate limited, ezCLI switches to a comparable one and says so.
+  model is overloaded or rate limited, Loop switches to a comparable one and says so.
 - **Sessions that survive.** Every tab is saved on this PC. Close the app, reopen it,
   and the tab is back with its text; Resume continues the same Claude Code or Codex
   conversation by id. `Ctrl+Alt+H` lists everything, including the chats those CLIs
   already keep, and the home screen offers one-click Continue cards.
 - **Free models only.** Ollama Cloud, OpenCode and DeepSeek list only models that cost
   nothing, and every PC shows the same list.
-- **Safer sending.** One Enter in the composer submits one message. ezCLI never types
+- **Safer sending.** One Enter in the composer submits one message. Loop never types
   into a CLI's update, trust or sign-in question.
 
 ### New in 5.11.0
@@ -331,7 +366,7 @@ Local models (Ollama) get the things they were missing, and their chat is clean:
 ### New in 5.9.3
 
 - **Opens even when Windows has lost its WebView2 record.** The "Could not find the WebView2
-  Runtime" error appeared although the runtime files were still on the PC. ezCLI now finds those
+  Runtime" error appeared although the runtime files were still on the PC. Loop now finds those
   files itself and starts with them, so nothing needs installing and no setting is needed.
 
 ### New in 5.9.2
@@ -363,7 +398,7 @@ Fixes found by using the app the way you do, with real Claude Code sessions inst
   garbled terminal screen. It now shows the conversation straight away, and typing a message
   resumes the session and sends it once the CLI is ready, instead of saying "not running".
 - **Messages no longer get stuck in the CLI's input box.** A CLI that is still loading can drop
-  the Enter, leaving your message typed but unsent. ezCLI now notices and presses Enter again (at
+  the Enter, leaving your message typed but unsent. Loop now notices and presses Enter again (at
   most twice). It never acts on Claude Code's greyed-out prompt suggestion.
 
 ### New in 5.9.0
@@ -382,12 +417,12 @@ Fixes found by using the app the way you do, with real Claude Code sessions inst
   failing agent doesn't stop the rest; the summary says what was installed and what to retry.
   Each agent brings its own models; you sign in to each the first time you start it.
 - **Agents that need their own setup step work with the newest npm.** npm 11.16 skips every
-  package's install script by default, which can leave OpenCode without its program. ezCLI now
+  package's install script by default, which can leave OpenCode without its program. Loop now
   allows the script of only the package being installed, never its dependencies.
 
 ### New in 5.7.2
 
-- **Install ezCLI with one line** in PowerShell (see Install above): it finds the newest release,
+- **Install Loop with one line** in PowerShell (see Install above): it finds the newest release,
   verifies the installer's SHA-256 and runs it. Works in Windows PowerShell 5.1 and PowerShell 7.
 - **Safer releases.** A release now refuses to build if its tag doesn't match the version inside
   the app, so a tag on the wrong commit can no longer ship old code under a new number (which
@@ -397,7 +432,7 @@ Fixes found by using the app the way you do, with real Claude Code sessions inst
 ### New in 5.7.1
 
 - **Agents install on a brand-new PC.** Most agents install through npm, which a fresh Windows
-  doesn't have, so their install failed. Installing one from ezCLI now installs Node.js first if
+  doesn't have, so their install failed. Installing one from Loop now installs Node.js first if
   it's missing: through winget when that works, otherwise the official portable Node.js LTS from
   nodejs.org (checked against its published SHA-256, no admin rights needed). Every install also
   turns on TLS 1.2, which older Windows PowerShell leaves off, and Ollama falls back to winget if
@@ -417,8 +452,8 @@ Fixes found by using the app the way you do, with real Claude Code sessions inst
 
 ### New in 5.5.1
 
-- **OpenCode now shows as a chat.** OpenCode 2 no longer has the `export` command ezCLI relied
-  on, so its sessions stayed in the terminal. ezCLI now reads the newest messages through
+- **OpenCode now shows as a chat.** OpenCode 2 no longer has the `export` command Loop relied
+  on, so its sessions stayed in the terminal. Loop now reads the newest messages through
   OpenCode's own `api`, keeps them in a small cache, and shows your messages, its replies, tool
   calls with diffs, and why a turn stopped (for example "Free usage limit reached"). A long
   session no longer means downloading its whole history on every refresh.
@@ -428,7 +463,7 @@ Fixes found by using the app the way you do, with real Claude Code sessions inst
 
 ### New in 5.5.0
 
-- **A living project graph.** With a project's graph turned on, ezCLI now keeps it up to date
+- **A living project graph.** With a project's graph turned on, Loop now keeps it up to date
   while agents work: a short while after each burst of work settles, it rebuilds the graph
   incrementally (local, no API key, nothing uploaded), folds the change into the second brain, and
   if the graph window is open it reloads in place so new files and connections appear on their own.
@@ -440,11 +475,11 @@ Fixes found by using the app the way you do, with real Claude Code sessions inst
 
 ### New in 5.4.0
 
-- **Connect Gemini CLI with an API key, from inside ezCLI.** Google dropped personal Google
+- **Connect Gemini CLI with an API key, from inside Loop.** Google dropped personal Google
   sign-in for Gemini CLI, so a Gemini session used to fail at its own sign-in. The Gemini notice
-  now has a field: paste a free key from aistudio.google.com and ezCLI stores it where Gemini CLI
+  now has a field: paste a free key from aistudio.google.com and Loop stores it where Gemini CLI
   reads it (`~/.gemini/.env`) and switches the CLI to API-key auth, then restarts the tab. The key
-  stays on this PC; ezCLI never sends it anywhere and never shows it back. (Antigravity CLI is
+  stays on this PC; Loop never sends it anywhere and never shows it back. (Antigravity CLI is
   still the way to use a personal Google account.)
 
 ### New in 5.3.0
@@ -488,7 +523,7 @@ Fixes found by using the app the way you do, with real Claude Code sessions inst
   around it is gone. It keeps running underneath, and a **Chat | Terminal** switch in the header
   (`Ctrl+Alt+T`) shows it whenever you want, for sign-in screens, trust questions and anything a
   CLI asks that only the terminal can answer.
-- **Exact for Claude Code, Codex, OpenCode and Freebuff.** ezCLI reads the conversation these
+- **Exact for Claude Code, Codex, OpenCode and Freebuff.** Loop reads the conversation these
   CLIs already keep on this PC (Claude Code and Codex session files, `opencode export`, Freebuff's
   chat file), so tool calls and results are real, and the agent's private reasoning is left out.
   It only reads those files; nothing is written or sent.
@@ -549,7 +584,7 @@ Fixes found by using the app the way you do, with real Claude Code sessions inst
   general line ("Welcome back", "What's on your mind?"). One line is chosen per launch and
   stays put while you work. The name comes from **Settings, General, Your name**, else your
   account's folder name; with neither, the line simply drops the name.
-- The ezCLI mark that sat before the greeting is gone.
+- The Loop mark that sat before the greeting is gone.
 
 ### New in 4.5.0
 
@@ -565,7 +600,7 @@ Fixes found by using the app the way you do, with real Claude Code sessions inst
 ### New in 4.4.0
 
 - **Our own mark in the greeting.** The spark that sat before the home greeting is replaced
-  by the ezCLI logo.
+  by the Loop logo.
 - **The same footer for every agent and model.** In a session the message box now reads like
   the Claude desktop composer: the mode on the left, the model and effort on the right, then
   the usage ring and send. It works for every agent: a model left at its default shows the
@@ -580,7 +615,7 @@ Fixes found by using the app the way you do, with real Claude Code sessions inst
 
 ### New in 4.3.0
 
-- **The new ezCLI logo.** A rounded charcoal tile with a cream "e" and a terracotta "z",
+- **The new Loop logo.** A rounded charcoal tile with a cream "e" and a terracotta "z",
   replacing the two bars. It is the app icon on Windows, macOS and Linux, the installer
   and tray icon, the mark in the title bar and the browser icon, and the README banner.
 
@@ -590,12 +625,12 @@ Fixes found by using the app the way you do, with real Claude Code sessions inst
   shows how full the conversation's context window is. Click it for a panel with the context
   window and **Plan usage limits** as thin bars ("Current session, resets in 2 hr 4 min,
   29% used"), plus input, output, cached tokens, turns and cost. The numbers come from the
-  CLI's own files and ezCLI makes no network request: context size for Claude Code, Codex
+  CLI's own files and Loop makes no network request: context size for Claude Code, Codex
   and OpenCode, and Codex's real plan limits with reset times. A CLI that keeps nothing
   readable (Gemini, Ollama, Freebuff, Antigravity) shows a clearly marked estimate instead
   of an invented percentage. **All agents** opens a Usage view with one card per agent,
   remembering each agent's last reading. Claude Code does not record plan limits where
-  ezCLI can read them, so it shows context and token numbers only.
+  Loop can read them, so it shows context and token numbers only.
 - **Sidebar spacing.** One rhythm for every row: even insets so nothing touches the
   sidebar's rounded corners, a fixed leading slot so every label lines up, and clear gaps
   between groups.
@@ -652,7 +687,7 @@ A big pass on the interface, modelled on the Claude desktop app.
 
 - **Codex on Windows with a reasoning effort set.** Codex's npm launcher is a `.cmd`
   shim, and cmd.exe cannot carry a quoted setting like `model_reasoning_effort="high"`,
-  so picking an effort could stop Codex from starting. ezCLI now runs Codex's own
+  so picking an effort could stop Codex from starting. Loop now runs Codex's own
   `codex.js` through Node directly, with each argument passed untouched. Only Codex's
   shim is treated this way, and only when Node and `codex.js` are found.
 - **OpenCode Plan mode.** OpenCode 2 removed `--agent` from its main command, so Plan
@@ -685,10 +720,10 @@ A big pass on the interface, modelled on the Claude desktop app.
 ### New in 3.0.1
 
 - **Fix: "Vault not found" when opening the second brain in Obsidian.** Obsidian only
-  opens folders it already lists as vaults. ezCLI now adds the second-brain vault to
+  opens folders it already lists as vaults. Loop now adds the second-brain vault to
   Obsidian's vault list (the same entry Obsidian writes for "Open folder as vault",
   leaving your other vaults untouched) and opens it by id. Obsidian reads that list
-  only when it starts, so if it is already running ezCLI tells you to close it and try
+  only when it starts, so if it is already running Loop tells you to close it and try
   again instead of showing Obsidian's error.
 
 ### New in 3.0.0
@@ -881,7 +916,7 @@ The calm redesign, as a major release.
 
 A premium-feel pass:
 
-- **ezCLI remembers its window.** Position, size, which monitor and
+- **Loop remembers its window.** Position, size, which monitor and
   maximized all come back on the next launch. If the saved spot is on a
   monitor that is no longer connected, it opens in the default place instead
   of off-screen.
@@ -900,7 +935,7 @@ Quality-of-life fixes:
   when text is selected (and still interrupts the CLI when nothing is), Ctrl+C
   never gets in the way of stopping a run, and right-click copies a selection
   or pastes the clipboard.
-- **Uninstalled agents are no longer dead cards.** Click one and ezCLI shows
+- **Uninstalled agents are no longer dead cards.** Click one and Loop shows
   the exact install command and runs it only after you confirm.
 - **Drop a folder on the home screen to open it as a project.**
 - **Ctrl+Tab / Ctrl+Shift+Tab** switch between tabs.
@@ -908,7 +943,7 @@ Quality-of-life fixes:
 
 ### New in 2.2.0
 
-- **A second brain you can actually read.** ezCLI now draws its own map of
+- **A second brain you can actually read.** Loop now draws its own map of
   your projects instead of using Graphify's viewer, which turned a large
   project (one Unity project alone was 97,000 symbols) into thousands of
   unnamed dots. Each circle is a named group of related code (for example
@@ -929,7 +964,7 @@ Quality-of-life fixes:
 ### New in 2.1.12
 
 - **A graph for every project, automatically.** When you start a session in a
-  project folder, ezCLI builds (or refreshes) that project's
+  project folder, Loop builds (or refreshes) that project's
   [Graphify](https://github.com/safishamsi/graphify) knowledge graph in the
   background. It's on by default (Settings → Graphify), never installs
   anything by itself, skips your home folder and drive roots, and keeps
@@ -938,7 +973,7 @@ Quality-of-life fixes:
   [Obsidian](https://obsidian.md) vault with a note per concept, all in
   `~/.ezcli/second-brain` on your PC. Open it from the new left-rail button,
   Settings → Second brain, or the command palette.
-- The graph opens in its own ezCLI window instead of the system browser. It
+- The graph opens in its own Loop window instead of the system browser. It
   loads its viewer script from the internet, so it needs a connection to draw.
 
 ### New in 2.1.8
@@ -969,7 +1004,7 @@ Quality-of-life fixes:
   compatible session automatically (still no per-session opt-in); the header
   chip now shows how many are active and lets you opt out for just one tab.
   Existing Strata URLs migrate automatically into the new list. This is still
-  bring-your-own-server only: ezCLI does not add pre-built one-click SaaS
+  bring-your-own-server only: Loop does not add pre-built one-click SaaS
   connectors (Notion, Drive, Slack, etc.), since that would mean hosting OAuth
   redirects and holding third-party credentials, which is out of scope; see
   [Connectors (third-party)](#connectors-third-party).
@@ -998,14 +1033,14 @@ Quality-of-life fixes:
 ### New in 2.1.3
 
 - **Fixed: OpenCode and DeepSeek model picker was empty.** OpenCode's CLI
-  dropped a flag ezCLI's free-model catalog fetch depended on, so it was
+  dropped a flag Loop's free-model catalog fetch depended on, so it was
   silently failing. Fixed by reading OpenCode's own `-free` naming
   convention from its plain model list instead.
 
 ### New in 2.1.2
 
-- **Install an agent without leaving ezCLI.** The Health check panel and
-  onboarding's "What ezCLI found" box now have an **Install** button next to
+- **Install an agent without leaving Loop.** The Health check panel and
+  onboarding's "What Loop found" box now have an **Install** button next to
   each missing free agent's command, not just Copy. It shows the exact
   command first, runs it only after you confirm, and streams the real
   output live: the same thing you'd see running it yourself in a terminal.
@@ -1015,14 +1050,14 @@ Quality-of-life fixes:
 - **Real PC control, for free models too.** PC control is no longer screenshot-only:
   an agent you grant it to can move the mouse, click, scroll and type, and it now works
   with the free **OpenCode** and **DeepSeek** backends as well as Claude Code and Codex.
-- **An agent-driven in-app browser.** The agent can open a separate ezCLI browser window
+- **An agent-driven in-app browser.** The agent can open a separate Loop browser window
   and navigate, read (by screenshot), click and type in it, a contained browser it
-  controls, not your whole desktop. The page it loads cannot reach back into ezCLI.
+  controls, not your whole desktop. The page it loads cannot reach back into Loop.
 - **Fixes.** The `Ctrl+Alt+G` team-chat shortcut now works, and scroll direction is
   consistent (down is positive).
 - **Strata support.** Paste your own [Strata](https://klavis.ai) MCP server URL in
   Settings and it's attached to every compatible session automatically, no
-  per-session toggle to remember. ezCLI never creates an account or connects
+  per-session toggle to remember. Loop never creates an account or connects
   anything on its own, see
   [PC control and its permission model](#pc-control-and-its-permission-model).
 
@@ -1062,7 +1097,7 @@ More detail for each is in [GUIDE.md](GUIDE.md).
 - **Health check.** One screen with every CLI's version, path and sign-in state, and
   the exact install command for anything missing. A provider's desktop app is not
   its CLI; this screen says so.
-- **Updates.** ezCLI checks GitHub at startup and installs a new release with one
+- **Updates.** Loop checks GitHub at startup and installs a new release with one
   click after verifying its SHA-256.
 - **Prompt library.** Saved prompts with `{{variables}}` that are filled in before
   insertion. `Ctrl+Alt+L`.
@@ -1084,8 +1119,8 @@ More detail for each is in [GUIDE.md](GUIDE.md).
   private link and QR code. Typing from the phone is a separate switch.
 - **Voice typing.** `Ctrl+Alt+D` opens Windows voice typing in the message box.
 - **Web chat (experimental).** For plans with no CLI access, such as Claude Free,
-  open the provider's own site in a separate window with no ezCLI permissions.
-- **VS Code extension.** Start agents from your ezCLI setup in VS Code terminals,
+  open the provider's own site in a separate window with no Loop permissions.
+- **VS Code extension.** Start agents from your Loop setup in VS Code terminals,
   compare them side by side, or open a folder in the app.
 
 ### Earlier
@@ -1102,8 +1137,8 @@ More detail for each is in [GUIDE.md](GUIDE.md).
   Codex attach the image in their own composer (`[Image #1]`), OpenCode and
   Gemini get an `@path` mention, Ollama gets the path in the prompt
   (multimodal models only). Gemini reads video directly; for the other agents
-  ezCLI samples six still frames with your own `ffmpeg`. Nothing is uploaded
-  by ezCLI; the files stay on your PC and the CLI reads them locally.
+  Loop samples six still frames with your own `ffmpeg`. Nothing is uploaded
+  by Loop; the files stay on your PC and the CLI reads them locally.
 - **Free and Paid labels.** The Model menu marks Ollama Local and Freebuff models
   **Free**, and marks each Ollama Cloud model **Free** (starter credits on a free
   Ollama account) or **Paid**. Ollama does not publish its free list, so the
@@ -1120,7 +1155,7 @@ More detail for each is in [GUIDE.md](GUIDE.md).
 
 ## Build from source
 
-ezCLI is a Rust desktop app built with Tauri 2 and a vanilla HTML/CSS/JS frontend.
+Loop is a Rust desktop app built with Tauri 2 and a vanilla HTML/CSS/JS frontend.
 
 Prerequisites:
 
@@ -1135,10 +1170,10 @@ Then:
 
 ```bash
 git clone https://github.com/Aryansingh0783/ezCLI.git
-cd ezCLI
+cd Loop
 npm ci                 # once: build and test tooling (Vite, TypeScript, Vitest); the app ships no Node
 cargo tauri dev        # live window, Rust hot-reload on save
-cargo tauri build      # produces src-tauri/target/release/bundle/msi/ezCLI_<version>_x64_en-US.msi
+cargo tauri build      # produces src-tauri/target/release/bundle/msi/Loop_<version>_x64_en-US.msi
 ```
 
 ## What it does
@@ -1222,7 +1257,7 @@ Detected on a typical setup:
 
 ### Why Codex passes `--no-daemon`
 
-Codex normally detaches a background server. When ezCLI runs inside a Windows job object
+Codex normally detaches a background server. When Loop runs inside a Windows job object
 that forbids breakaway, that detach fails and Codex exits at once. The flag keeps Codex in
 the foreground. Remove it from `agents.json` if your setup does not need it.
 
@@ -1244,11 +1279,11 @@ Claude Code's supported local locations are:
 
 Claude Desktop, ChatGPT desktop, and Codex import are intentionally listed as
 unavailable for now. Their local store formats have not been verified in this
-project, so ezCLI does not probe guessed paths or claim compatibility.
+project, so Loop does not probe guessed paths or claim compatibility.
 
 ## PC control and its permission model
 
-PC control lets an agent see and operate your computer through tools that ezCLI
+PC control lets an agent see and operate your computer through tools that Loop
 provides. It is off for every session until you turn it on, and it costs no
 tokens while off.
 
@@ -1258,16 +1293,16 @@ tokens while off.
 - `move_mouse`, `click`, `scroll`: move and click the mouse at screen pixels.
 - `type_text`, `press_key`: type text and press keys/combos (e.g. `ctrl+c`).
 - An in-app browser it drives on its own: `browser_navigate` opens a separate
-  ezCLI browser window (not your desktop), and `browser_screenshot` /
+  Loop browser window (not your desktop), and `browser_screenshot` /
   `browser_click` / `browser_type` / `browser_key` / `browser_scroll` /
   `browser_nav` read and operate just that window. The page it loads has no
-  access back into ezCLI.
+  access back into Loop.
 
-It still cannot run shell commands through ezCLI, only the tools above.
+It still cannot run shell commands through Loop, only the tools above.
 
 **How you turn it on:** use the **PC control** chip in the session header. The
 agent only learns about tools when it starts, so turning PC control on restarts
-that session with ezCLI's tool server attached. A confirmation tells you the
+that session with Loop's tool server attached. A confirmation tells you the
 current conversation in that tab ends. Turning it off restarts it without the
 tool server.
 
@@ -1305,13 +1340,13 @@ the same way but have not been run end to end yet.
 Settings → **Connectors** lets you add any number of remote MCP servers you
 already have: [Strata](https://klavis.ai), a self-hosted tool server, or
 anything else that speaks MCP over HTTP. Each entry is just a name and a URL
-you supply. **ezCLI never creates an account, calls a third-party API, or
+you supply. **Loop never creates an account, calls a third-party API, or
 installs anything on your behalf** for any connector, you set each one up
-entirely yourself and hand ezCLI only the URL. This is deliberately the
+entirely yourself and hand Loop only the URL. This is deliberately the
 bring-your-own-server slice of what a tool like Claude Desktop's Connectors
 page offers, and only that slice: there is no built-in list of pre-wired SaaS
 connectors (Notion, Drive, Slack, …), because wiring those up safely would
-mean ezCLI itself hosting OAuth redirects and holding real third-party
+mean Loop itself hosting OAuth redirects and holding real third-party
 credentials: out of scope for a desktop app like this.
 
 Once added and enabled, a connector is **not** opt-in per session: every new
@@ -1322,8 +1357,8 @@ turn them off for one tab without touching Settings; disable or remove a
 connector in Settings to turn it off everywhere. With none configured, the
 chip never appears and nothing is attached or sent anywhere. A connector's
 URL is only ever passed to the CLI you're already running, the same
-loopback-only trust boundary as ezCLI's own MCP server; it is never uploaded
-anywhere by ezCLI itself. (If you already had a Strata URL set from an
+loopback-only trust boundary as Loop's own MCP server; it is never uploaded
+anywhere by Loop itself. (If you already had a Strata URL set from an
 earlier version, it was migrated into this list automatically as a single
 connector named "Strata.") Screen capture is Windows-only for now.
 
@@ -1372,7 +1407,7 @@ PTY master, and runs two threads: one pumps every byte the child writes to the f
 as a `pty-data:<id>` event, one waits for the child and emits a single `pty-exit:<id>`.
 Launch arguments only ever come from `agents.json`, never from JavaScript.
 
-ezCLI makes zero model calls of its own. The agent CLIs do all the talking to their
+Loop makes zero model calls of its own. The agent CLIs do all the talking to their
 providers, exactly as they would in your shell, so running the window costs nothing
 beyond what the CLIs already use. The Tauri frontend talks to the Rust core over IPC;
 there is no Node server or WebSocket relay.

@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "ezCLI",
+  "productName": "Loop",
   "version": "5.15.17",
   "identifier": "com.aryansingh.ezcli",
   "build": {
@@ -14,7 +14,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "ezCLI",
+        "title": "Loop",
         "width": 1280,
         "height": 820,
         "minWidth": 760,
@@ -44,6 +44,21 @@
     "copyright": "Copyright © 2026 Aryan Singh",
     "category": "DeveloperTool",
     "shortDescription": "A desktop window for coding CLIs: Claude Code, Codex, OpenCode, Gemini, Ollama and more.",
-    "longDescription": "ezCLI runs coding command line tools such as Claude Code, Codex, OpenCode, Gemini CLI, Ollama and Freebuff in a native window. Each session is a real pseudo-terminal, so the agent's own text UI renders unchanged. The app never calls a model itself, so running it costs nothing beyond what the CLIs already use."
+    "longDescription": "Loop runs coding command line tools such as Claude Code, Codex, OpenCode, Gemini CLI, Ollama and Freebuff in a native window. Each session is a real pseudo-terminal, so the agent's own text UI renders unchanged. The app never calls a model itself, so running it costs nothing beyond what the CLIs already use.",
+    "windows": {
+      "wix": {
+        "upgradeCode": "8DA747A8-3201-5FE6-8397-939A6E4C8100"
+      }
+    },
+    "linux": {
+      "deb": {
+        "conflicts": [
+          "ez-cli"
+        ],
+        "replaces": [
+          "ez-cli"
+        ]
+      }
+    }
   }
 }

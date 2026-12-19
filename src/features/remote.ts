@@ -34,7 +34,7 @@ const Remote = (() => {
             <p class="note">Anyone with this link can ${status.allowInput ? '<strong>read and type into</strong>' : 'read'} your open sessions while it is on. The connection is unencrypted on your local network. Turning it off ends the link; the next one is different.</p>
           </div>
         </div>`
-      : `<p class="note">Turn this on to see your open sessions on a phone or tablet on the same Wi-Fi. ezCLI creates a private link and a QR code. Typing from the phone is a separate switch. Windows may ask once whether ezCLI can accept connections on your network.</p>`;
+      : `<p class="note">Turn this on to see your open sessions on a phone or tablet on the same Wi-Fi. Loop creates a private link and a QR code. Typing from the phone is a separate switch. Windows may ask once whether Loop can accept connections on your network.</p>`;
   }
 
   async function toggle() {

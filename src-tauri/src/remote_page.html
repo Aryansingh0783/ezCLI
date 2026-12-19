@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
     <meta name="theme-color" content="#0a0a0b" />
-    <title>ezCLI remote</title>
+    <title>Loop remote</title>
     <link rel="stylesheet" href="xterm.css" />
     <style>
       :root {
@@ -131,20 +131,20 @@
   <body>
     <header>
       <span class="mark" aria-hidden="true"><i></i><i></i></span>
-      <h1>ezCLI</h1>
+      <h1>Loop</h1>
       <span class="state" id="state">Connecting…</span>
     </header>
     <nav id="tabs" aria-label="Sessions"></nav>
     <main>
       <div id="term"></div>
-      <div class="empty" id="empty"><div><strong>No sessions yet</strong>Start a session in ezCLI on your computer and it appears here.</div></div>
+      <div class="empty" id="empty"><div><strong>No sessions yet</strong>Start a session in Loop on your computer and it appears here.</div></div>
     </main>
     <form id="input" hidden autocomplete="off">
       <input id="msg" placeholder="Message the CLI" aria-label="Message the CLI" enterkeyhint="send" />
       <button class="quiet" type="button" id="ctrlc" aria-label="Send Ctrl+C">Ctrl+C</button>
       <button type="submit">Send</button>
     </form>
-    <p class="readonly" id="readonly">View only. Turn on typing in ezCLI's Remote view settings to send messages.</p>
+    <p class="readonly" id="readonly">View only. Turn on typing in Loop's Remote view settings to send messages.</p>
     <script src="xterm.js"></script>
     <script>
       'use strict';

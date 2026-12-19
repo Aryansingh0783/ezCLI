@@ -164,7 +164,7 @@ pub fn screenshot_candidates(session: Session) -> Vec<ShotCmd> {
 
 pub fn screenshot_install_hint(session: Session) -> &'static str {
     match session {
-        Session::Mac => "macOS should have screencapture built in; check Screen Recording permission for ezCLI in System Settings > Privacy & Security.",
+        Session::Mac => "macOS should have screencapture built in; check Screen Recording permission for Loop in System Settings > Privacy & Security.",
         Session::Wayland => "No Wayland-capable screenshot tool worked (X11 tools such as maim or scrot cannot capture a Wayland desktop). Install one: grim (wlroots compositors such as Sway or Hyprland), or gnome-screenshot (GNOME), or spectacle (KDE).",
         Session::X11 => "Install a screenshot tool: maim or scrot (for example `sudo pacman -S maim`, `sudo apt install maim`).",
         Session::Headless => "There is no desktop session (neither WAYLAND_DISPLAY nor DISPLAY is set), so there is no screen to capture.",
@@ -271,7 +271,7 @@ impl Backend {
 
 pub fn input_install_hint(session: Session) -> &'static str {
     match session {
-        Session::Mac => "Install cliclick (`brew install cliclick`) and allow ezCLI under System Settings > Privacy & Security > Accessibility.",
+        Session::Mac => "Install cliclick (`brew install cliclick`) and allow Loop under System Settings > Privacy & Security > Accessibility.",
         Session::Wayland => "Install ydotool and start its daemon (ydotoold), or use an X11 session with xdotool.",
         Session::X11 => "Install xdotool (for example `sudo pacman -S xdotool`, `sudo apt install xdotool`).",
         Session::Headless => "There is no desktop session (neither WAYLAND_DISPLAY nor DISPLAY is set), so there is nothing to control.",
@@ -506,7 +506,7 @@ fn mac_scale() -> Result<f64> {
     let argv = s(&["osascript", "-e", "tell application \"Finder\" to get bounds of window of desktop"]);
     let points = run_bounded(&argv, PROBE_TIMEOUT).ok().filter(|o| o.status.success()).and_then(|o| parse_desktop_width(&String::from_utf8_lossy(&o.stdout)));
     let Some(points) = points else {
-        bail!("Could not read the screen size in points (allow ezCLI to control Finder under System Settings > Privacy & Security > Automation), so coordinates cannot be converted.");
+        bail!("Could not read the screen size in points (allow Loop to control Finder under System Settings > Privacy & Security > Automation), so coordinates cannot be converted.");
     };
     let scale = retina_scale(shot, points);
     *CACHE.lock().unwrap_or_else(|e| e.into_inner()) = Some((shot, scale));

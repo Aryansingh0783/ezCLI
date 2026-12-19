@@ -20,7 +20,7 @@ function mount() {
   const mark = document.createElement('div');
   mark.className = 'rail-wordmark';
   mark.innerHTML =
-    '<span class="rail-wordmark-text"><span class="rail-wordmark-name">ezCLI</span><span class="rail-wordmark-sub">// with Hermes Agent</span></span>';
+    `<span class="rail-wordmark-text"><span class="rail-wordmark-name">${document.querySelector('.loop-mark')?.outerHTML.replace('mark-img ', '') ?? ''}loop</span><span class="rail-wordmark-sub">// with Hermes Agent</span></span>`;
   panel.append(mark);
   const place = (el: Element) => (toRail(el) ? icons : panel).append(el);
   for (const el of [...rail.children]) place(el);
